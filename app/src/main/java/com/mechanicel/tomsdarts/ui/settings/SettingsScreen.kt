@@ -2,6 +2,7 @@ package com.mechanicel.tomsdarts.ui.settings
 
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,11 +47,13 @@ import com.mechanicel.tomsdarts.ui.theme.TomsDartsTheme
  * @param onBack Zurueck zur Profilliste (TopAppBar und System-Zurueck).
  * @param onDelightEnabledChange Schalter "Feier-Animationen" umgelegt.
  * @param onSaveErrorShown Fehlermeldung zum Schreibfehler wurde angezeigt.
+ * @param onOpenAccount Optionalen Konto-Bildschirm oeffnen (ADR-0044).
  */
 data class SettingsScreenCallbacks(
     val onBack: () -> Unit = {},
     val onDelightEnabledChange: (Boolean) -> Unit = {},
     val onSaveErrorShown: () -> Unit = {},
+    val onOpenAccount: () -> Unit = {},
 )
 
 /**
@@ -60,10 +63,12 @@ data class SettingsScreenCallbacks(
  * [SettingsScreenContent].
  *
  * @param onBack Navigation zurueck zur Profilliste.
+ * @param onOpenAccount Navigation in den optionalen Konto-Bildschirm (ADR-0044).
  */
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
+    onOpenAccount: () -> Unit = {},
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -78,6 +83,7 @@ fun SettingsScreen(
             onBack = onBack,
             onDelightEnabledChange = viewModel::setDelightEnabled,
             onSaveErrorShown = viewModel::onSaveErrorShown,
+            onOpenAccount = onOpenAccount,
         ),
     )
 }
@@ -85,7 +91,7 @@ fun SettingsScreen(
 /**
  * Zustandsloser Bildschirminhalt der Einstellungen: TopAppBar mit Zurueck,
  * Abschnitt "Spiel" mit dem Schalter "Feier-Animationen" und ggf. dem
- * System-Hinweis. Im [SettingsUiState.Loading] bleibt die Flaeche leer (kein
+ * System-Hinweis sowie Abschnitt "Online (optional)" mit dem Einstieg ins Konto. Im [SettingsUiState.Loading] bleibt die Flaeche leer (kein
  * Spinner, keine Default-Werte). Ein [saveError] wird per Snackbar gemeldet.
  *
  * @param systemAnimationsOff Ob Animationen systemweit abgeschaltet sind; dann
@@ -183,6 +189,17 @@ private fun SettingsList(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp),
                 )
             }
+        }
+        // Strikt opt-in (ADR-0023/0044): nur ein Einstieg, kein Firebase-Zugriff hier.
+        item(key = "section-online") {
+            SettingsSectionHeader(text = stringResource(R.string.settings_section_online))
+        }
+        item(key = "account") {
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_account_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_account_summary)) },
+                modifier = Modifier.clickable(role = Role.Button, onClick = callbacks.onOpenAccount),
+            )
         }
     }
 }

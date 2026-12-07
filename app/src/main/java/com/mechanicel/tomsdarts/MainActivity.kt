@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mechanicel.tomsdarts.data.settings.AppSettings
 import com.mechanicel.tomsdarts.game.GameModeCatalog
+import com.mechanicel.tomsdarts.ui.account.AccountScreen
 import com.mechanicel.tomsdarts.ui.game.GameScreen
 import com.mechanicel.tomsdarts.ui.profile.ProfileScreen
 import com.mechanicel.tomsdarts.ui.settings.SettingsScreen
@@ -32,6 +33,7 @@ private const val SCREEN_GAME = "game"
 private const val SCREEN_PLAYER_STATS = "player_stats"
 private const val SCREEN_MATCH_STATS = "match_stats"
 private const val SCREEN_SETTINGS = "settings"
+private const val SCREEN_ACCOUNT = "account"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -122,6 +124,11 @@ class MainActivity : ComponentActivity() {
                     )
                     SCREEN_SETTINGS -> SettingsScreen(
                         onBack = { screen = SCREEN_PROFILE },
+                        onOpenAccount = { screen = SCREEN_ACCOUNT },
+                    )
+                    // Optionale Online-Schicht (ADR-0044), nur ueber die Einstellungen.
+                    SCREEN_ACCOUNT -> AccountScreen(
+                        onBack = { screen = SCREEN_SETTINGS },
                     )
                     else -> ProfileScreen(
                         onStartMatch = { ids ->
