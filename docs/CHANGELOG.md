@@ -2279,6 +2279,7 @@ Flake-Eintrag im BACKLOG ist um die Beobachtung aus PR #55 ergänzt.
 Arbeitsmodell in `CLAUDE.md` gekürzt: Pakete statt Einzelpunkte, kein Designer-Agent,
 ein Review-Durchgang (nur Critical blockiert), Doku-Minimum, Squash-Merge. `builder`/`reviewer`
 gestrafft, `designer` entfernt.
+
 ### Phase 7 — Firebase-Einbindung, Google-Login, Konto-Screen, Konto ↔ Profil
 
 **Was/Warum:** Firebase Auth + Firestore (BoM 34.19.0, kein Analytics/Crashlytics) und Google-Login
