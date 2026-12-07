@@ -57,4 +57,10 @@ enum class AccountMessage {
 
     /** Eintrag konnte nicht entfernt werden (Teilen bleibt an). */
     UNSHARE_FAILED,
+
+    /** UMP verlangt fuer diesen Nutzer keine Werbe-Datenschutz-Optionen (ADR-0047). */
+    AD_PRIVACY_NOT_REQUIRED,
+
+    /** Werbe-Datenschutz-Optionen konnten nicht geladen werden (z.B. offline). */
+    AD_PRIVACY_FAILED,
 }

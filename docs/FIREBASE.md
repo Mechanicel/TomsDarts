@@ -172,10 +172,19 @@ Fehlalarm** — der Key ist ein öffentlicher Client-Identifier (siehe oben) und
 **Platzierung:** Google AdMob-Werbung wird **nur im Online-Modus** geladen und
 angezeigt. Offline-Kern zeigt keine Anzeigen.
 
-**Formate (Kandidaten):**
-- **Banner (320x50 / 320x100):** Unten im Match-Screen während Online-Spiels.
-- **Interstitial (Full-Screen):** Nach Match-Ende (optional, nicht aufdringlich).
-- **Rewarded:** TBD (z. B. freie Match-Replays für Ad-Anschauen).
+**Umsetzung ([ADR-0047](decisions/0047-admob-nur-online.md)):** adaptives Banner unten auf
+Bestenliste und Freunde; keine Interstitials/Rewarded. UMP-Consent vor der ersten Anfrage; SDK und
+UMP starten erst nach Login beim Öffnen eines dieser Screens (Gate `OnlineAds`). Konto ›
+„Datenschutz-Einstellungen (Werbung)" öffnet die UMP-Datenschutz-Optionen. Ein Banner im
+Online-Match-Screen folgt mit dem Online-Match (BACKLOG).
+
+**AdMob-IDs (Release, Tom):** Bis zum Release sind Googles **Test-IDs** eingetragen. Die echten
+IDs aus der AdMob-Konsole kommen an **einer** Stelle oben in `app/build.gradle.kts`:
+`admobAppId` (App-ID `ca-app-pub-…~…`, landet per Manifest-Placeholder in
+`com.google.android.gms.ads.APPLICATION_ID`) und `admobBannerUnitId` (Anzeigenblock
+„Banner", landet in `BuildConfig.ADMOB_BANNER_UNIT_ID`). Zusätzlich in AdMob die
+DSGVO-Nachricht (Datenschutz & Mitteilungen › EU-Nutzereinwilligung) anlegen, sonst zeigt UMP
+kein Formular.
 
 **Ad-Consent (UMP / DSGVO):**
 - Google User Messaging Platform (UMP SDK) einbinden.
@@ -211,11 +220,11 @@ werden lokal wie normale Matches in Room gespeichert + zusätzlich in Firestore
 kein Firebase-Call. Online-Multiplayer ist ein zusätzlicher Spielmodus.
 
 **Offline-Kern + Werbung:** Werbung wird nur geladen, wenn der Nutzer online ist
-und authentifiziert. Offline-Nutzer laden kein AdMob-SDK, sehen keine Ads.
+und authentifiziert. Offline-Nutzer initialisieren weder AdMob-SDK noch UMP und sehen keine Ads (das SDK ist gebündelt, bleibt aber inaktiv).
 
 ## Datenschutz
 
-**Privacy Policy (Doku nachziehen):**
+**Privacy Policy + Data-Safety-Antworten:** Entwurf in [PRIVACY.md](PRIVACY.md) (zum Hosten). Ursprüngliche Gliederung:
 - Abschnitt zu Firebase Auth (Google-Login, Email-Speicherung).
 - Abschnitt zu Firestore (Nutzer-Profil, Freundschaften, Cloud-Leaderboard-Daten).
 - Abschnitt zu Google AdMob (Ad-Tracking, Personalisierung).

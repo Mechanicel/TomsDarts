@@ -2306,3 +2306,11 @@ und First-9 nach `leaderboard/{uid}` (beim Einschalten, beim Öffnen der Bestenl
 jedem X01-Match); neue Bestenliste „Alle"/„Freunde" ab 10 Legs ([ADR-0046](decisions/0046-leaderboard-stats-upload.md)).
 **Auswirkung:** Ohne Konto/Schalter kein Netz; Ausschalten und Konto löschen entfernen den Eintrag.
 Tom muss Rules neu veröffentlichen und den Composite-Index anlegen ([FIREBASE](FIREBASE.md#security-rules-veröffentlichen)).
+
+### Phase 7 — AdMob nur im Online-Modus + Datenschutz-Doku
+
+**Was/Warum:** Adaptives AdMob-Banner (play-services-ads 25.5.0, UMP 4.0.0) nur auf Bestenliste und
+Freunde; UMP-Consent vor der ersten Anfrage, Konto › „Datenschutz-Einstellungen (Werbung)"; Googles
+Test-IDs zentral in `app/build.gradle.kts` ([ADR-0047](decisions/0047-admob-nur-online.md)).
+**Auswirkung:** Gate `OnlineAds` — ohne Konto + Online-Screen weder UMP noch SDK; Fehler = keine Werbung.
+Neu: [PRIVACY.md](PRIVACY.md) (Datenschutzerklärung-Entwurf + Data-Safety-Tabelle).

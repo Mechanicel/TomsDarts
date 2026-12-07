@@ -56,3 +56,4 @@ in der die Entscheidungen ursprünglich in `docs/CHECKLISTE.md` unter
 | [0044](0044-online-schicht-umsetzung.md) | Online-Schicht: eine APK lazy (kein Firebase vor Login), Google-Login per Credential Manager, Konto↔Profil im DataStore, Leaderboard-Metrik, Online-Match zurückgestellt | Akzeptiert |
 | [0045](0045-firestore-datenmodell-freunde.md) | Firestore-Datenmodell: privates `users` + öffentliches `profiles`, reservierte Freundescodes, Anfragen/Freundschaften rein über Security Rules (ohne Cloud Functions) | Akzeptiert |
 | [0046](0046-leaderboard-stats-upload.md) | Leaderboard: selbst gemeldeter Stats-Upload (opt-in-Schalter, Trigger), Mindest-Legs 10, Freunde per Dokument-ID | Akzeptiert |
+| [0047](0047-admob-nur-online.md) | AdMob nur im Online-Bereich: Banner auf Bestenliste/Freunde, UMP-Consent vor erster Anfrage, lazy Init nach Login, Test-IDs zentral in Gradle | Akzeptiert |

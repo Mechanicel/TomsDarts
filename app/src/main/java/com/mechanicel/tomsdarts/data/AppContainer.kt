@@ -1,6 +1,7 @@
 package com.mechanicel.tomsdarts.data
 
 import android.content.Context
+import com.mechanicel.tomsdarts.BuildConfig
 import com.mechanicel.tomsdarts.R
 import com.mechanicel.tomsdarts.game.GameModeCatalog
 import com.mechanicel.tomsdarts.data.repository.MatchRepository
@@ -18,6 +19,8 @@ import com.mechanicel.tomsdarts.online.FirestoreCloudProfileStore
 import com.mechanicel.tomsdarts.online.FirestoreFriendsStore
 import com.mechanicel.tomsdarts.online.FriendsRepository
 import com.mechanicel.tomsdarts.online.FriendsStore
+import com.mechanicel.tomsdarts.online.GoogleMobileAdsGateway
+import com.mechanicel.tomsdarts.online.OnlineAds
 import com.mechanicel.tomsdarts.online.FirestoreLeaderboardStore
 import com.mechanicel.tomsdarts.online.GoogleIdTokenSource
 import com.mechanicel.tomsdarts.online.LazyFirebase
@@ -31,6 +34,7 @@ import com.mechanicel.tomsdarts.online.accountDataStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 
 /**
  * Minimaler, manueller DI-Container (bewusst ohne DI-Framework). Baut die
@@ -111,6 +115,17 @@ class AppContainer(context: Context) {
     /** Hook nach einem beendeten X01-Match: stiller Leaderboard-Upload (best effort). */
     val matchFinishedListener: MatchFinishedListener by lazy {
         LeaderboardAutoUpload(leaderboardRepository, applicationScope)
+    }
+
+    /**
+     * Werbung der Online-Schicht (ADR-0047). Ohne lokales Konto wird das
+     * [GoogleMobileAdsGateway] nie erzeugt - kein UMP, kein Mobile Ads SDK, kein Netz.
+     */
+    val onlineAds: OnlineAds by lazy {
+        OnlineAds(
+            isSignedIn = { accountLocalStore.account.first() != null },
+            gatewayProvider = { GoogleMobileAdsGateway(appContext, BuildConfig.ADMOB_BANNER_UNIT_ID) },
+        )
     }
 
     /** App-weiter Scope fuer Hintergrundarbeit, die Screens ueberdauern darf. */

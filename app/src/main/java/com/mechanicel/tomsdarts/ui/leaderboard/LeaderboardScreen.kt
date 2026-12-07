@@ -53,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mechanicel.tomsdarts.R
+import com.mechanicel.tomsdarts.online.AdPlacement
+import com.mechanicel.tomsdarts.ui.ads.OnlineAdBanner
 import com.mechanicel.tomsdarts.online.LEADERBOARD_MIN_LEGS
 import com.mechanicel.tomsdarts.online.LeaderboardEntry
 import com.mechanicel.tomsdarts.online.LeaderboardRow
@@ -103,6 +105,7 @@ fun LeaderboardScreen(
             onEnableSharing = viewModel::enableSharing,
             onMessageShown = viewModel::onMessageShown,
         ),
+        adBanner = { OnlineAdBanner(AdPlacement.LEADERBOARD) },
     )
 }
 
@@ -120,6 +123,7 @@ fun LeaderboardScreenContent(
     message: LeaderboardMessage?,
     callbacks: LeaderboardScreenCallbacks,
     modifier: Modifier = Modifier,
+    adBanner: @Composable () -> Unit = {},
 ) {
     BackHandler(onBack = callbacks.onBack)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -159,6 +163,8 @@ fun LeaderboardScreenContent(
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        // Werbung nur hier im Online-Bereich (ADR-0047); Previews/Tests bleiben leer.
+        bottomBar = adBanner,
     ) { innerPadding ->
         Box(
             modifier = Modifier

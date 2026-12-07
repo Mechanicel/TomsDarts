@@ -1,3 +1,8 @@
+// AdMob-IDs (ADR-0047): bis zum Release Googles offizielle TEST-IDs. Fuer den
+// Release NUR hier die echten IDs aus der AdMob-Konsole eintragen (docs/FIREBASE.md).
+val admobAppId = "ca-app-pub-3940256099942544~3347511713"
+val admobBannerUnitId = "ca-app-pub-3940256099942544/9214589741"
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -23,6 +28,9 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        manifestPlaceholders["admobAppId"] = admobAppId
+        buildConfigField("String", "ADMOB_BANNER_UNIT_ID", "\"$admobBannerUnitId\"")
     }
 
     buildTypes {
@@ -38,6 +46,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     // Robolectric benoetigt Zugriff auf Android-Ressourcen im JVM-Unit-Test.
@@ -97,6 +106,10 @@ dependencies {
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.googleid)
+    // Werbung nur im Online-Modus (ADR-0047): erst nach Login + Online-Screen
+    // initialisiert (kein Auto-Init-Provider, App-Measurement verzoegert).
+    implementation(libs.play.services.ads)
+    implementation(libs.ump)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)

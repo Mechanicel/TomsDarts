@@ -34,6 +34,25 @@
             android:name="com.google.firebase.provider.FirebaseInitProvider"
             android:authorities="${applicationId}.firebaseinitprovider"
             tools:node="remove" />
+
+        <!--
+            Werbung nur im Online-Modus (ADR-0023/0047). App-ID kommt aus dem
+            Manifest-Placeholder `admobAppId` (app/build.gradle.kts, bis zum Release
+            Googles Test-ID). Kein Auto-Init: App-Measurement verzoegert; der
+            MobileAdsInitProvider aelterer SDK-Versionen ist vorsorglich entfernt
+            (25.x bringt keinen mehr mit); UMP + SDK starten erst nach Login auf einem
+            Online-Screen (OnlineAds).
+        -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+        <meta-data
+            android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT"
+            android:value="true" />
+        <provider
+            android:name="com.google.android.gms.ads.MobileAdsInitProvider"
+            android:authorities="${applicationId}.mobileadsinitprovider"
+            tools:node="remove" />
     </application>
 
 </manifest>

@@ -59,6 +59,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mechanicel.tomsdarts.R
+import com.mechanicel.tomsdarts.online.AdPlacement
+import com.mechanicel.tomsdarts.ui.ads.OnlineAdBanner
 import com.mechanicel.tomsdarts.online.FriendCodes
 import com.mechanicel.tomsdarts.online.FriendEntry
 import com.mechanicel.tomsdarts.ui.theme.TomsDartsTheme
@@ -121,6 +123,7 @@ fun FriendsScreen(
             },
             onMessageShown = viewModel::onMessageShown,
         ),
+        adBanner = { OnlineAdBanner(AdPlacement.FRIENDS) },
     )
 }
 
@@ -154,6 +157,7 @@ fun FriendsScreenContent(
     codeInput: String,
     callbacks: FriendsScreenCallbacks,
     modifier: Modifier = Modifier,
+    adBanner: @Composable () -> Unit = {},
 ) {
     BackHandler(onBack = callbacks.onBack)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -196,6 +200,8 @@ fun FriendsScreenContent(
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        // Werbung nur hier im Online-Bereich (ADR-0047); Previews/Tests bleiben leer.
+        bottomBar = adBanner,
     ) { innerPadding ->
         Box(
             modifier = Modifier

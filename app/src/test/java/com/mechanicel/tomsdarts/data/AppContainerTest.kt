@@ -1,18 +1,23 @@
 package com.mechanicel.tomsdarts.data
 
+import android.app.Activity
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.google.firebase.FirebaseApp
+import com.mechanicel.tomsdarts.online.AdPlacement
 import com.mechanicel.tomsdarts.online.LeaderboardAutoUpload
+import com.mechanicel.tomsdarts.online.PrivacyOptionsResult
 import com.mechanicel.tomsdarts.online.UploadResult
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -54,6 +59,12 @@ class AppContainerTest {
         assertEquals(UploadResult.SIGNED_OUT, container.leaderboardRepository.setShareStats(false))
         (container.matchFinishedListener as LeaderboardAutoUpload).launchUpload().join()
         assertNull("ohne Login kein Konto", container.accountRepository.account.first())
+        // Werbung (ADR-0047): ohne Login weder UMP noch Mobile Ads SDK - das Gate
+        // antwortet, bevor das Gateway ueberhaupt erzeugt wird.
+        val activity = Robolectric.buildActivity(Activity::class.java).get()
+        assertFalse(container.onlineAds.prepareBanner(activity, AdPlacement.LEADERBOARD))
+        assertEquals(PrivacyOptionsResult.SIGNED_OUT, container.onlineAds.openPrivacyOptions(activity))
+        assertNull("ohne Login kein Banner", container.onlineAds.createBanner(activity, 360))
         assertTrue(
             "FirebaseApp darf ohne Login nicht initialisiert sein",
             FirebaseApp.getApps(context).isEmpty(),
