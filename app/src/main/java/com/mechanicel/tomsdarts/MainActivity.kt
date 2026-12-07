@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mechanicel.tomsdarts.data.settings.AppSettings
 import com.mechanicel.tomsdarts.game.GameModeCatalog
 import com.mechanicel.tomsdarts.ui.account.AccountScreen
+import com.mechanicel.tomsdarts.ui.friends.FriendsScreen
 import com.mechanicel.tomsdarts.ui.game.GameScreen
 import com.mechanicel.tomsdarts.ui.profile.ProfileScreen
 import com.mechanicel.tomsdarts.ui.settings.SettingsScreen
@@ -34,6 +35,7 @@ private const val SCREEN_PLAYER_STATS = "player_stats"
 private const val SCREEN_MATCH_STATS = "match_stats"
 private const val SCREEN_SETTINGS = "settings"
 private const val SCREEN_ACCOUNT = "account"
+private const val SCREEN_FRIENDS = "friends"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -129,6 +131,11 @@ class MainActivity : ComponentActivity() {
                     // Optionale Online-Schicht (ADR-0044), nur ueber die Einstellungen.
                     SCREEN_ACCOUNT -> AccountScreen(
                         onBack = { screen = SCREEN_SETTINGS },
+                        onOpenFriends = { screen = SCREEN_FRIENDS },
+                    )
+                    // Freunde (ADR-0045), nur angemeldet ueber den Konto-Screen.
+                    SCREEN_FRIENDS -> FriendsScreen(
+                        onBack = { screen = SCREEN_ACCOUNT },
                     )
                     else -> ProfileScreen(
                         onStartMatch = { ids ->

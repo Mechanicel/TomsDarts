@@ -3,6 +3,7 @@ package com.mechanicel.tomsdarts.ui.account
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -63,6 +64,7 @@ import com.mechanicel.tomsdarts.ui.theme.TomsDartsTheme
  * @param onDeleteAccount Konto-Loeschung im Dialog bestaetigt.
  * @param onLinkPlayer Lokalen Spieler als „mein Profil" gewaehlt.
  * @param onMessageShown Meldung wurde angezeigt.
+ * @param onOpenFriends Freunde-Screen oeffnen (nur angemeldet sichtbar, ADR-0045).
  */
 data class AccountScreenCallbacks(
     val onBack: () -> Unit = {},
@@ -71,6 +73,7 @@ data class AccountScreenCallbacks(
     val onDeleteAccount: () -> Unit = {},
     val onLinkPlayer: (Long) -> Unit = {},
     val onMessageShown: () -> Unit = {},
+    val onOpenFriends: () -> Unit = {},
 )
 
 /**
@@ -80,10 +83,12 @@ data class AccountScreenCallbacks(
  * zustandslose [AccountScreenContent].
  *
  * @param onBack Navigation zurueck zu den Einstellungen.
+ * @param onOpenFriends Navigation zum Freunde-Screen (nur angemeldet angeboten).
  */
 @Composable
 fun AccountScreen(
     onBack: () -> Unit,
+    onOpenFriends: () -> Unit = {},
     viewModel: AccountViewModel = viewModel(factory = AccountViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -100,6 +105,7 @@ fun AccountScreen(
             onDeleteAccount = { viewModel.deleteAccount(activityContext) },
             onLinkPlayer = viewModel::linkPlayer,
             onMessageShown = viewModel::onMessageShown,
+            onOpenFriends = onOpenFriends,
         ),
     )
 }
@@ -241,6 +247,20 @@ private fun SignedInContent(
             ListItem(
                 headlineContent = { Text(state.email ?: stringResource(R.string.account_google_account)) },
                 supportingContent = { Text(stringResource(R.string.account_signed_in_with_google)) },
+            )
+        }
+        item(key = "section-online") {
+            SectionHeader(stringResource(R.string.account_section_online))
+        }
+        item(key = "friends") {
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.account_friends)) },
+                supportingContent = { Text(stringResource(R.string.account_friends_summary)) },
+                modifier = Modifier.clickable(
+                    enabled = !state.busy,
+                    role = Role.Button,
+                    onClick = callbacks.onOpenFriends,
+                ),
             )
         }
         item(key = "section-profile") {
