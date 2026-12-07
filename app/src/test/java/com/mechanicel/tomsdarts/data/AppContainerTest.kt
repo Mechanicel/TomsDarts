@@ -2,10 +2,12 @@ package com.mechanicel.tomsdarts.data
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.google.firebase.FirebaseApp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,6 +40,16 @@ class AppContainerTest {
         assertNotNull("matchRepository darf nicht null sein", container.matchRepository)
         assertNotNull("statsRepository darf nicht null sein", container.statsRepository)
         assertNotNull("settingsRepository darf nicht null sein", container.settingsRepository)
+
+        // Optionale Online-Schicht (ADR-0044): Bauen + Sitzungs-Check ohne lokales
+        // Konto initialisieren Firebase NICHT (lazy, kein Netz fuer Offline-Nutzer).
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        container.accountRepository.verifySession()
+        assertNull("ohne Login kein Konto", container.accountRepository.account.first())
+        assertTrue(
+            "FirebaseApp darf ohne Login nicht initialisiert sein",
+            FirebaseApp.getApps(context).isEmpty(),
+        )
 
         val repo = container.playerRepository
         // Eindeutiger Marker-Name, damit der Test nicht von evtl. vorhandenen
