@@ -45,6 +45,8 @@ class AppContainerTest {
         // Konto initialisieren Firebase NICHT (lazy, kein Netz fuer Offline-Nutzer).
         val context = ApplicationProvider.getApplicationContext<Context>()
         container.accountRepository.verifySession()
+        container.accountRepository.syncCloudProfile("Tom")
+        assertNotNull("friendsRepository darf nicht null sein", container.friendsRepository)
         assertNull("ohne Login kein Konto", container.accountRepository.account.first())
         assertTrue(
             "FirebaseApp darf ohne Login nicht initialisiert sein",

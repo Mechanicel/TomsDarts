@@ -16,6 +16,7 @@ class AccountRepository(
     private val localStore: AccountLocalStore,
     private val authGateway: AuthGateway,
     private val cloudDataCleaner: CloudDataCleaner = CloudDataCleaner.NoCloudData,
+    private val cloudProfileStore: CloudProfileStore? = null,
 ) {
 
     /** Lokal gespeichertes Konto oder `null` (abgemeldet). Rein lokal. */
@@ -56,6 +57,18 @@ class AccountRepository(
         if (local != null) cloudDataCleaner.deleteCloudData(local.uid)
         authGateway.deleteCurrentUser()
         localStore.clear()
+    }
+
+    /**
+     * Schreibt den Anzeigenamen ins Cloud-Profil (`users/{uid}` + `profiles/{uid}`,
+     * ADR-0045) - nach dem Login bzw. wenn sich das verknuepfte Profil aendert.
+     * Ohne lokales Konto oder ohne Cloud-Store passiert nichts.
+     */
+    suspend fun syncCloudProfile(displayName: String) {
+        val store = cloudProfileStore ?: return
+        val local = localStore.account.first() ?: return
+        val name = cloudDisplayName(displayName)
+        if (name.isNotEmpty()) store.upsertProfile(local.uid, name)
     }
 
     /** Verknuepft den lokalen Spieler [playerId] als „mein Profil" mit dem Konto. */

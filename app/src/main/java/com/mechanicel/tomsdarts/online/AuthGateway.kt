@@ -34,14 +34,14 @@ interface AuthGateway {
  * Loescht die Cloud-Daten eines Kontos (Firestore-Dokumente, Freunde,
  * Leaderboard-Eintraege), bevor der Auth-Nutzer geloescht wird.
  *
- * TODO(Phase 7, Firestore-Grundgeruest): echte Implementierung, sobald es
- *  Cloud-Daten gibt. Bis dahin [NoCloudData].
+ * Echte Implementierung: [CloudAccountCleaner] (ADR-0045); [NoCloudData] fuer
+ * Tests ohne Cloud-Daten.
  */
 fun interface CloudDataCleaner {
     suspend fun deleteCloudData(uid: String)
 
     companion object {
-        /** Solange noch keine Cloud-Daten existieren, gibt es nichts zu loeschen. */
+        /** Ohne Cloud-Daten gibt es nichts zu loeschen. */
         val NoCloudData = CloudDataCleaner { }
     }
 }

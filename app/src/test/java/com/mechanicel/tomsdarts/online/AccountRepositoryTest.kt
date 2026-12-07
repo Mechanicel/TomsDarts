@@ -206,4 +206,28 @@ class AccountRepositoryTest {
     fun defaultCleanerIstNoOp() = runTest {
         CloudDataCleaner.NoCloudData.deleteCloudData("u")
     }
+
+    @Test
+    fun cloudProfilSyncOhneKontoBeruehrtCloudNicht() = runTest {
+        val cloud = FakeCloud()
+        val repo = AccountRepository(store, gateway, cloudProfileStore = cloud)
+
+        repo.syncCloudProfile("Tom")
+
+        assertTrue(cloud.calls.isEmpty())
+        assertTrue(gateway.calls.isEmpty())
+    }
+
+    @Test
+    fun cloudProfilSyncSchreibtAnzeigenameUnterEigenerUid() = runTest {
+        val cloud = FakeCloud()
+        val repo = AccountRepository(store, gateway, cloudProfileStore = cloud)
+        repo.signIn("tok")
+
+        repo.syncCloudProfile("  Tom ")
+        repo.syncCloudProfile("   ")
+
+        assertEquals(listOf("upsert:uid-1:Tom"), cloud.calls)
+        assertEquals("Tom", cloud.profiles.getValue("uid-1").displayName)
+    }
 }

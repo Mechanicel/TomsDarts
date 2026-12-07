@@ -8,6 +8,7 @@ import com.mechanicel.tomsdarts.online.AccountLocalStore
 import com.mechanicel.tomsdarts.online.AccountRepository
 import com.mechanicel.tomsdarts.online.AccountUser
 import com.mechanicel.tomsdarts.online.FakeAuthGateway
+import com.mechanicel.tomsdarts.online.FakeCloud
 import com.mechanicel.tomsdarts.online.FakePlayerDao
 import com.mechanicel.tomsdarts.online.FakeTokenSource
 import com.mechanicel.tomsdarts.online.GoogleIdTokenResult
@@ -319,5 +320,48 @@ class AccountViewModelTest {
             ),
             toUiState(LocalAccount("u", null, 4), players, busy = false),
         )
+    }
+
+    @Test
+    fun cloudProfilFolgtLoginProfilwahlUndUmbenennung() = runTest(mainDispatcherRule.testDispatcher.scheduler) {
+        val cloud = FakeCloud()
+        val viewModel = AccountViewModel(
+            AccountRepository(store, gateway, cloudProfileStore = cloud),
+            PlayerRepository(playerDao),
+            tokenSource,
+        )
+        collect(viewModel)
+        assertTrue("ohne Konto keine Cloud-Zugriffe", cloud.calls.isEmpty())
+
+        viewModel.signIn(context)
+        runCurrent()
+        assertTrue("ohne Profil kein Cloud-Profil", cloud.calls.isEmpty())
+
+        viewModel.linkPlayer(1)
+        runCurrent()
+        playerDao.update(Player(id = 1, name = "Tommi", createdAt = 0))
+        runCurrent()
+        viewModel.linkPlayer(2)
+        runCurrent()
+
+        assertEquals(listOf("upsert:uid-1:Tom", "upsert:uid-1:Tommi", "upsert:uid-1:Anna"), cloud.calls)
+    }
+
+    @Test
+    fun cloudProfilFehlerIstStill() = runTest(mainDispatcherRule.testDispatcher.scheduler) {
+        val cloud = FakeCloud().apply { failure = OnlineException(OnlineError.NETWORK) }
+        val viewModel = AccountViewModel(
+            AccountRepository(store, gateway, cloudProfileStore = cloud),
+            PlayerRepository(playerDao),
+            tokenSource,
+        )
+        collect(viewModel)
+        viewModel.signIn(context)
+        viewModel.linkPlayer(1)
+        runCurrent()
+
+        assertEquals(listOf("upsert:uid-1:Tom"), cloud.calls)
+        assertNull(viewModel.message.value)
+        assertTrue(viewModel.uiState.value is AccountUiState.SignedIn)
     }
 }

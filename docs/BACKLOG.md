@@ -306,6 +306,8 @@ mit folgendem Zuschnitt. Diese Punkte sind bewusst **nicht** in v1, sondern auf 
   Siehe [ADR-0044](decisions/0044-online-schicht-umsetzung.md).
 - **Firebase-Version anheben:** BoM 34.19.0 / `googleid` 1.1.1, weil neuere Versionen Kotlin-2.4-
   Metadaten haben; mit dem nächsten Kotlin-Update auf BoM 35.x / `googleid` 1.2.x gehen.
+- **Freunde: Offline-Cache, Live-Updates, Rules-Tests** — Freundesliste lokal cachen, Snapshot-Listener statt „Aktualisieren", `firestore.rules` mit dem Emulator testen ([ADR-0045](decisions/0045-firestore-datenmodell-freunde.md)).
+- **Freunde auf echtem Gerät mit zwei Konten durchspielen** (nach dem Veröffentlichen der Rules).
 
 ### Delight-Overlay (Phase 6) — Bewusst zurückgestellt
 
