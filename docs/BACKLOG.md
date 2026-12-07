@@ -301,6 +301,7 @@ mit folgendem Zuschnitt. Diese Punkte sind bewusst **nicht** in v1, sondern auf 
   - Online-Match: Lobby/Einladung (Freund einladen, beitreten) → [FIREBASE](FIREBASE.md#features)
   - Online-Match: Spiel-Screen-Anbindung (Remote-Würfe live) → [FIREBASE](FIREBASE.md#features)
   - Online-Match: Disconnect-/Wiedereinstiegs-Handling → [FIREBASE](FIREBASE.md#features)
+  - Online-Match: AdMob-Banner im Online-Match-Screen (Platzierung `AdPlacement` erweitern) → [ADR-0047](decisions/0047-admob-nur-online.md)
 - **Google-Login auf echtem Gerät prüfen:** Login, Logout und Konto löschen sind nur mit Fakes
   getestet; Credential-Manager-Flow (Debug-SHA in der Console) auf einem Gerät durchspielen.
   Siehe [ADR-0044](decisions/0044-online-schicht-umsetzung.md).
