@@ -85,8 +85,12 @@ service cloud.firestore {
       allow create: if signedIn()
         && validCode(code)
         && request.resource.data.keys().hasOnly(['uid'])
-        && request.resource.data.uid == request.auth.uid;
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+        && request.resource.data.uid == request.auth.uid
+        // nur zusammen mit dem eigenen Nutzer-Dokument (gegen Code-Spam/Squatting)
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.friendCode == code;
+      // nur zusammen mit dem Loeschen des eigenen Nutzer-Dokuments
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid
+        && !existsAfter(/databases/$(database)/documents/users/$(request.auth.uid));
     }
 
     // ---- Freunde ------------------------------------------------------------
@@ -122,7 +126,9 @@ service cloud.firestore {
         && request.auth.uid in request.resource.data.members
         && friendshipId == request.resource.data.members[0] + '_' + request.resource.data.members[1]
         && request.resource.data.createdAt == request.time
-        && exists(/databases/$(database)/documents/friendRequests/$(otherMember(request.resource.data.members) + '_' + request.auth.uid));
+        && exists(/databases/$(database)/documents/friendRequests/$(otherMember(request.resource.data.members) + '_' + request.auth.uid))
+        // die Anfrage muss in derselben Transaktion verbraucht werden
+        && !existsAfter(/databases/$(database)/documents/friendRequests/$(otherMember(request.resource.data.members) + '_' + request.auth.uid));
       // Beide Seiten duerfen die Freundschaft beenden.
       allow delete: if signedIn() && request.auth.uid in resource.data.members;
     }
