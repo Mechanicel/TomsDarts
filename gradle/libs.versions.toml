@@ -21,6 +21,9 @@ googleServices = "4.6.0"
 credentials = "1.6.0"
 googleId = "1.1.1"
 coroutinesPlayServices = "1.10.2"
+# Werbung nur im Online-Modus (ADR-0023/0047): Google Mobile Ads + UMP (DSGVO-Consent).
+playServicesAds = "25.5.0"
+ump = "4.0.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -54,6 +57,8 @@ firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore
 androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentials" }
 androidx-credentials-play-services-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentials" }
 googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleId" }
+play-services-ads = { group = "com.google.android.gms", name = "play-services-ads", version.ref = "playServicesAds" }
+ump = { group = "com.google.android.ump", name = "user-messaging-platform", version.ref = "ump" }
 kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "coroutinesPlayServices" }
 
 [plugins]

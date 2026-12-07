@@ -1,5 +1,6 @@
 package com.mechanicel.tomsdarts.ui.account
 
+import android.app.Activity
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.mechanicel.tomsdarts.data.entity.Player
@@ -7,6 +8,7 @@ import com.mechanicel.tomsdarts.data.repository.PlayerRepository
 import com.mechanicel.tomsdarts.online.AccountLocalStore
 import com.mechanicel.tomsdarts.online.AccountRepository
 import com.mechanicel.tomsdarts.online.AccountUser
+import com.mechanicel.tomsdarts.online.FakeAdsGateway
 import com.mechanicel.tomsdarts.online.FakeAuthGateway
 import com.mechanicel.tomsdarts.online.FakeCloud
 import com.mechanicel.tomsdarts.online.FakeLeaderboardStore
@@ -16,12 +18,14 @@ import com.mechanicel.tomsdarts.online.GoogleIdTokenResult
 import com.mechanicel.tomsdarts.online.InMemoryPreferencesDataStore
 import com.mechanicel.tomsdarts.online.LeaderboardRepository
 import com.mechanicel.tomsdarts.online.LocalAccount
+import com.mechanicel.tomsdarts.online.OnlineAds
 import com.mechanicel.tomsdarts.online.OnlineError
 import com.mechanicel.tomsdarts.online.OnlineException
 import com.mechanicel.tomsdarts.online.PlayerNameSource
 import com.mechanicel.tomsdarts.online.X01LegsSource
 import com.mechanicel.tomsdarts.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -32,6 +36,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -441,5 +446,58 @@ class AccountViewModelTest {
         viewModel.setShareStats(false)
         runCurrent()
         assertEquals(AccountMessage.UNSHARE_FAILED, viewModel.message.value)
+    }
+
+    @Test
+    fun werbeDatenschutzOptionenMeldenErgebnis() = runTest(mainDispatcherRule.testDispatcher.scheduler) {
+        gateway.user = AccountUser("me", null)
+        store.saveAccount(AccountUser("me", null))
+        val ads = FakeAdsGateway()
+        val viewModel = AccountViewModel(
+            repository,
+            PlayerRepository(playerDao),
+            tokenSource,
+            leaderboard,
+            OnlineAds(isSignedIn = { store.account.first() != null }, gatewayProvider = { ads }),
+        )
+        val activity = Robolectric.buildActivity(Activity::class.java).get()
+
+        viewModel.openAdPrivacyOptions(activity)
+        runCurrent()
+        assertTrue("showPrivacyOptionsForm" in ads.calls)
+        assertNull(viewModel.message.value)
+
+        ads.privacyOptionsRequired = false
+        viewModel.openAdPrivacyOptions(activity)
+        runCurrent()
+        assertEquals(AccountMessage.AD_PRIVACY_NOT_REQUIRED, viewModel.message.value)
+
+        viewModel.onMessageShown()
+        ads.privacyOptionsRequired = true
+        ads.privacyFormFailure = IllegalStateException("offline")
+        viewModel.openAdPrivacyOptions(activity)
+        runCurrent()
+        assertEquals(AccountMessage.AD_PRIVACY_FAILED, viewModel.message.value)
+        assertTrue("Datenschutz-Optionen initialisieren kein SDK", "initializeSdk" !in ads.calls)
+    }
+
+    @Test
+    fun werbeDatenschutzOptionenAbgemeldetOhneUmp() = runTest(mainDispatcherRule.testDispatcher.scheduler) {
+        var gatewayCreated = false
+        val viewModel = AccountViewModel(
+            repository,
+            PlayerRepository(playerDao),
+            tokenSource,
+            leaderboard,
+            OnlineAds(isSignedIn = { store.account.first() != null }, gatewayProvider = {
+                gatewayCreated = true
+                FakeAdsGateway()
+            }),
+        )
+        viewModel.openAdPrivacyOptions(Robolectric.buildActivity(Activity::class.java).get())
+        runCurrent()
+
+        assertTrue("abgemeldet kein UMP", !gatewayCreated)
+        assertNull(viewModel.message.value)
     }
 }

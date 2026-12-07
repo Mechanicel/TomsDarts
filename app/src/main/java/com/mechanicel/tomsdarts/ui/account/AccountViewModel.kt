@@ -1,5 +1,6 @@
 package com.mechanicel.tomsdarts.ui.account
 
+import android.app.Activity
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -14,8 +15,10 @@ import com.mechanicel.tomsdarts.online.GoogleIdTokenResult
 import com.mechanicel.tomsdarts.online.GoogleIdTokenSource
 import com.mechanicel.tomsdarts.online.LeaderboardRepository
 import com.mechanicel.tomsdarts.online.LocalAccount
+import com.mechanicel.tomsdarts.online.OnlineAds
 import com.mechanicel.tomsdarts.online.OnlineError
 import com.mechanicel.tomsdarts.online.OnlineException
+import com.mechanicel.tomsdarts.online.PrivacyOptionsResult
 import com.mechanicel.tomsdarts.online.UploadResult
 import com.mechanicel.tomsdarts.online.resolveDisplayName
 import kotlinx.coroutines.CancellationException
@@ -42,6 +45,7 @@ class AccountViewModel(
     playerRepository: PlayerRepository,
     private val tokenSource: GoogleIdTokenSource,
     private val leaderboardRepository: LeaderboardRepository,
+    private val onlineAds: OnlineAds? = null,
 ) : ViewModel() {
 
     private val busy = MutableStateFlow(false)
@@ -186,6 +190,26 @@ class AccountViewModel(
         }
     }
 
+    /**
+     * Oeffnet die Datenschutz-Optionen der Werbung (UMP, ADR-0047). Nur angemeldet
+     * sichtbar; [activity] wird nur fuer die Dauer des Formulars gehalten.
+     */
+    fun openAdPrivacyOptions(activity: Activity) {
+        val ads = onlineAds ?: return
+        if (!busy.compareAndSet(expect = false, update = true)) return
+        viewModelScope.launch {
+            try {
+                when (ads.openPrivacyOptions(activity)) {
+                    PrivacyOptionsResult.SHOWN, PrivacyOptionsResult.SIGNED_OUT -> Unit
+                    PrivacyOptionsResult.NOT_REQUIRED -> _message.value = AccountMessage.AD_PRIVACY_NOT_REQUIRED
+                    PrivacyOptionsResult.FAILED -> _message.value = AccountMessage.AD_PRIVACY_FAILED
+                }
+            } finally {
+                busy.value = false
+            }
+        }
+    }
+
     /** Quittiert die angezeigte Meldung. */
     fun onMessageShown() {
         _message.value = null
@@ -226,6 +250,7 @@ class AccountViewModel(
                     playerRepository = app.container.playerRepository,
                     tokenSource = app.container.googleIdTokenSource,
                     leaderboardRepository = app.container.leaderboardRepository,
+                    onlineAds = app.container.onlineAds,
                 )
             }
         }

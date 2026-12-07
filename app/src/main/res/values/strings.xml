@@ -403,6 +403,8 @@
     <string name="account_friends_summary">Freundescode teilen, Anfragen verwalten</string>
     <string name="account_leaderboard">Bestenliste</string>
     <string name="account_leaderboard_summary">X01-Average im Vergleich – alle oder nur Freunde</string>
+    <string name="account_ad_privacy">Datenschutz-Einstellungen (Werbung)</string>
+    <string name="account_ad_privacy_summary">Einwilligung für Werbung im Online-Bereich ansehen oder ändern</string>
     <string name="account_share_stats">Statistik teilen</string>
     <string name="account_share_stats_summary">Lädt deinen X01-Average, die Anzahl Legs und die Checkout-Quote in die Bestenliste. Ausschalten entfernt deinen Eintrag.</string>
     <string name="account_share_stats_needs_profile">Wähle zuerst unten „Mein Profil“, um deine Statistik zu teilen.</string>
@@ -410,6 +412,8 @@
     <string name="account_msg_share_pending">Keine Verbindung – deine Statistik wird beim nächsten Mal hochgeladen.</string>
     <string name="account_msg_share_failed">Statistik konnte nicht hochgeladen werden. Sie wird später erneut versucht.</string>
     <string name="account_msg_unshare_failed">Eintrag konnte nicht entfernt werden. Teilen bleibt an.</string>
+    <string name="account_msg_ad_privacy_not_required">Für dich sind keine Werbe-Datenschutz-Einstellungen nötig.</string>
+    <string name="account_msg_ad_privacy_failed">Datenschutz-Einstellungen konnten nicht geladen werden. Bitte später erneut versuchen.</string>
 
     <!-- Freunde (Phase 7, ADR-0045) -->
     <string name="friends_title">Freunde</string>

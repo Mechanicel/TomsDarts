@@ -54,6 +54,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mechanicel.tomsdarts.R
 import com.mechanicel.tomsdarts.data.entity.Player
+import com.mechanicel.tomsdarts.ui.ads.findActivity
 import com.mechanicel.tomsdarts.ui.theme.TomsDartsTheme
 
 /**
@@ -69,6 +70,7 @@ import com.mechanicel.tomsdarts.ui.theme.TomsDartsTheme
  * @param onOpenFriends Freunde-Screen oeffnen (nur angemeldet sichtbar, ADR-0045).
  * @param onShareStatsChange Schalter „Statistik teilen" umgelegt (ADR-0046).
  * @param onOpenLeaderboard Leaderboard oeffnen (nur angemeldet sichtbar, ADR-0046).
+ * @param onOpenAdPrivacy Datenschutz-Einstellungen der Werbung (nur angemeldet, ADR-0047).
  */
 data class AccountScreenCallbacks(
     val onBack: () -> Unit = {},
@@ -80,6 +82,7 @@ data class AccountScreenCallbacks(
     val onOpenFriends: () -> Unit = {},
     val onShareStatsChange: (Boolean) -> Unit = {},
     val onOpenLeaderboard: () -> Unit = {},
+    val onOpenAdPrivacy: () -> Unit = {},
 )
 
 /**
@@ -116,6 +119,7 @@ fun AccountScreen(
             onOpenFriends = onOpenFriends,
             onShareStatsChange = viewModel::setShareStats,
             onOpenLeaderboard = onOpenLeaderboard,
+            onOpenAdPrivacy = { activityContext.findActivity()?.let(viewModel::openAdPrivacyOptions) },
         ),
     )
 }
@@ -284,6 +288,17 @@ private fun SignedInContent(
                 ),
             )
         }
+        item(key = "ad-privacy") {
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.account_ad_privacy)) },
+                supportingContent = { Text(stringResource(R.string.account_ad_privacy_summary)) },
+                modifier = Modifier.clickable(
+                    enabled = !state.busy,
+                    role = Role.Button,
+                    onClick = callbacks.onOpenAdPrivacy,
+                ),
+            )
+        }
         item(key = "share-stats") {
             // Ohne Profil laesst sich Teilen nur ausschalten, nicht einschalten.
             val enabled = !state.busy && (state.shareStats || state.displayName != null)
@@ -409,6 +424,8 @@ internal fun AccountMessage.textRes(): Int = when (this) {
     AccountMessage.SHARE_PENDING -> R.string.account_msg_share_pending
     AccountMessage.SHARE_FAILED -> R.string.account_msg_share_failed
     AccountMessage.UNSHARE_FAILED -> R.string.account_msg_unshare_failed
+    AccountMessage.AD_PRIVACY_NOT_REQUIRED -> R.string.account_msg_ad_privacy_not_required
+    AccountMessage.AD_PRIVACY_FAILED -> R.string.account_msg_ad_privacy_failed
 }
 
 // --- Previews ---
