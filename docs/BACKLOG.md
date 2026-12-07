@@ -296,6 +296,16 @@ mit folgendem Zuschnitt. Diese Punkte sind bewusst **nicht** in v1, sondern auf 
   Google Analytics verknüpft (kein SDK im Build). Widerspricht dem Grundsatz „kein Firebase
   Analytics" ([ADR-0023](decisions/0023-firebase-optionale-online-schicht.md)) — Entscheidung, ob
   die Verknüpfung getrennt wird, liegt bei Tom.
+- **Online-Match zurückgestellt** ([ADR-0044](decisions/0044-online-schicht-umsetzung.md)), aus der Roadmap verschoben:
+  - Online-Match: Datenmodell + Würfe-Sync-Protokoll → [FIREBASE](FIREBASE.md#features)
+  - Online-Match: Lobby/Einladung (Freund einladen, beitreten) → [FIREBASE](FIREBASE.md#features)
+  - Online-Match: Spiel-Screen-Anbindung (Remote-Würfe live) → [FIREBASE](FIREBASE.md#features)
+  - Online-Match: Disconnect-/Wiedereinstiegs-Handling → [FIREBASE](FIREBASE.md#features)
+- **Google-Login auf echtem Gerät prüfen:** Login, Logout und Konto löschen sind nur mit Fakes
+  getestet; Credential-Manager-Flow (Debug-SHA in der Console) auf einem Gerät durchspielen.
+  Siehe [ADR-0044](decisions/0044-online-schicht-umsetzung.md).
+- **Firebase-Version anheben:** BoM 34.19.0 / `googleid` 1.1.1, weil neuere Versionen Kotlin-2.4-
+  Metadaten haben; mit dem nächsten Kotlin-Update auf BoM 35.x / `googleid` 1.2.x gehen.
 
 ### Delight-Overlay (Phase 6) — Bewusst zurückgestellt
 

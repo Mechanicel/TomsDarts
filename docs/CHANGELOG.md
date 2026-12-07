@@ -2279,3 +2279,12 @@ Flake-Eintrag im BACKLOG ist um die Beobachtung aus PR #55 ergänzt.
 Arbeitsmodell in `CLAUDE.md` gekürzt: Pakete statt Einzelpunkte, kein Designer-Agent,
 ein Review-Durchgang (nur Critical blockiert), Doku-Minimum, Squash-Merge. `builder`/`reviewer`
 gestrafft, `designer` entfernt.
+### Phase 7 — Firebase-Einbindung, Google-Login, Konto-Screen, Konto ↔ Profil
+
+**Was/Warum:** Firebase Auth + Firestore (BoM 34.19.0, kein Analytics/Crashlytics) und Google-Login
+per Credential Manager; neuer Konto-Screen (Einstellungen › „Online (optional)") mit Login,
+Logout, „Konto löschen" und Auswahl „mein Profil" (Anzeigename = Name des lokalen Spielers).
+**Auswirkung:** Strikt opt-in und lazy — `FirebaseInitProvider` entfernt, Firebase startet erst
+nach aktivem Login; Room-Schema unverändert. Entscheidungen in [ADR-0044](decisions/0044-online-schicht-umsetzung.md).
+**Umsetzungsnotiz:** Paket `online/` hinter Interfaces, Tests mit Fakes; BoM 35 / `googleid` 1.2
+scheitern an Kotlin-2.4-Metadaten (Projekt: Kotlin 2.2.10).
