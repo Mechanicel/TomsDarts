@@ -367,4 +367,35 @@
     <string name="settings_delight_summary">Kurze, stumme Vollbild-Animation bei besonderen Würfen wie einer 180. Ausgeschaltet läuft das Spiel ohne Unterbrechung weiter.</string>
     <string name="settings_system_animations_off">In den Android-Einstellungen sind Animationen ausgeschaltet (Bedienungshilfen › Animationen entfernen). Feiern erscheinen dann ohne Bewegung.</string>
     <string name="settings_save_error">Einstellung konnte nicht gespeichert werden.</string>
+    <string name="settings_section_online">Online (optional)</string>
+    <string name="settings_account_title">Konto</string>
+    <string name="settings_account_summary">Optionales Google-Konto für spätere Online-Funktionen. Ohne Konto funktioniert alles weiterhin offline.</string>
+
+    <!-- Konto-Bildschirm (optionale Online-Schicht, ADR-0044) -->
+    <string name="account_title">Konto</string>
+    <string name="account_signed_out_heading">Online-Funktionen (optional)</string>
+    <string name="account_signed_out_body">Mit einem Google-Konto kannst du künftig Freunde, Ranglisten und Online-Spiele nutzen. Ohne Konto funktioniert die App weiterhin vollständig offline – es geht nichts verloren.</string>
+    <string name="account_sign_in">Mit Google anmelden</string>
+    <string name="account_busy_cd">Bitte warten</string>
+    <string name="account_section_signed_in">Angemeldet</string>
+    <string name="account_google_account">Google-Konto</string>
+    <string name="account_signed_in_with_google">Angemeldet mit Google</string>
+    <string name="account_section_profile">Mein Profil</string>
+    <string name="account_profile_hint">Wähle den lokalen Spieler, der zu deinem Konto gehört. Sein Name ist dein Anzeigename online.</string>
+    <string name="account_no_players">Lege zuerst in der Spielerliste einen Spieler an.</string>
+    <string name="account_display_name">Anzeigename: %s</string>
+    <string name="account_display_name_none">Noch kein Profil gewählt.</string>
+    <string name="account_sign_out">Abmelden</string>
+    <string name="account_delete">Konto löschen</string>
+    <string name="account_delete_title">Konto löschen?</string>
+    <string name="account_delete_message">Dein Online-Konto wird endgültig gelöscht. Lokale Spieler, Matches und Statistiken bleiben auf diesem Gerät erhalten. Zur Bestätigung meldest du dich noch einmal mit Google an.</string>
+    <string name="account_delete_confirm">Löschen</string>
+    <string name="account_delete_cancel">Abbrechen</string>
+    <string name="account_msg_sign_in_failed">Anmeldung fehlgeschlagen. Bitte erneut versuchen.</string>
+    <string name="account_msg_no_google_account">Kein Google-Konto auf diesem Gerät gefunden.</string>
+    <string name="account_msg_network">Keine Verbindung. Bitte später erneut versuchen.</string>
+    <string name="account_msg_sign_out_failed">Abmelden fehlgeschlagen.</string>
+    <string name="account_msg_delete_failed">Konto konnte nicht gelöscht werden.</string>
+    <string name="account_msg_deleted">Konto gelöscht. Lokale Daten bleiben erhalten.</string>
+    <string name="account_msg_link_failed">Profil konnte nicht gespeichert werden.</string>
 </resources>

@@ -2,6 +2,9 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    // Liest app/google-services.json und erzeugt die Firebase-Ressourcen
+    // (u.a. R.string.default_web_client_id); bindet selbst kein SDK ein.
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -84,6 +87,16 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     // App-Einstellungen (lokal, ADR-0040): DataStore Preferences, kein Netzwerk.
     implementation(libs.androidx.datastore.preferences)
+    // Optionale Online-Schicht (ADR-0023/0044): gebuendelt, aber erst nach aktivem
+    // Login initialisiert. Nur Auth + Firestore - KEIN Analytics/Crashlytics.
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.kotlinx.coroutines.play.services)
+    // Google-Login ueber den Android Credential Manager.
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)

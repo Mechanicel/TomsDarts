@@ -114,8 +114,9 @@ gefiltert auf den eigenen Freundes-Kreis.
 
 ## Projekt-Setup (Firebase Console)
 
-**Stand 2026-10-01** — in der Console angelegt; im Build ist noch **kein** Firebase-SDK
-und **kein** `google-services`-Plugin eingebunden (eigener Roadmap-Punkt).
+**Stand 2026-10-01** — in der Console angelegt. Seit Dezember 2026 sind Firebase Auth +
+Firestore und das `google-services`-Plugin eingebunden, lazy: Firebase startet erst nach aktivem
+Login ([ADR-0044](decisions/0044-online-schicht-umsetzung.md)).
 
 - **Projekt:** ID `tomsdarts` (Projekt-Nr. 467221064644), **Spark-Tarif** (kostenlos).
 - **Android-App:** `com.mechanicel.tomsdarts` registriert; Debug-SHA-1 und
@@ -264,8 +265,8 @@ match /friendships/{userId} {
 - **Disconnect- & Konflikt-Handling:** Wie werden Würf-Events bei Netzwerkabbruch
   / doppelten Eingaben aufgelöst? Race-Conditions?
 
-- **Leaderboard-Metrik & Cheat-Schutz:** Welche Kennzahl ist die Haupt-Kennzahl
-  (3DA vs. Checkout-Quote)? Wie stark sollen Cheat-Schutz-Algorithmen sein
+- **Leaderboard-Metrik & Cheat-Schutz:** Haupt-Kennzahl entschieden: X01-3DA mit
+  Mindestanzahl Legs, Checkout-Quote nur angezeigt ([ADR-0044](decisions/0044-online-schicht-umsetzung.md)). Wie stark sollen Cheat-Schutz-Algorithmen sein
   (markieren, ausschließen, Manual-Review)?
 
 - **Identitätsmodell:** Bleibt Google-Email der Anzeigename, oder kann der Nutzer
@@ -277,8 +278,8 @@ match /friendships/{userId} {
 - **Kosten & Free-Tier:** Firebase Free-Tier abdeckt die erwartete Last? Ab wann
   zahlungspflichtig?
 
-- **Firebase-SDK im APK:** SDK immer gebündelt (auch für Offline-Nutzer) oder
-  Flavor-Trennung (z. B. `offline`-Flavor ohne Firebase)? Größen-Impact?
+- **Firebase-SDK im APK:** Entschieden: eine APK, SDK gebündelt, aber lazy — nichts
+  initialisiert sich vor dem Login ([ADR-0044](decisions/0044-online-schicht-umsetzung.md)).
 
 - **Ad-Formate / Platzierung:** Wo sollten Ads sichtbar sein (nur in
   Leaderboard-Screen, oder überall im Online-Modus)? Interstitials nach jedem
