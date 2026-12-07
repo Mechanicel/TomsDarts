@@ -34,9 +34,9 @@ lauffähige, konfigurierbare Darts-App**.
 Die Projekt-Doku liegt unter [`docs/`](docs/README.md) und ist nach Belang aufgeteilt:
 
 - [docs/README.md](docs/README.md) — Wegweiser über die Doku
-- [docs/ROADMAP.md](docs/ROADMAP.md) — die atomare Bau-Checkliste (Taktgeber)
+- [docs/ROADMAP.md](docs/ROADMAP.md) — die Bau-Checkliste (Taktgeber)
 - [docs/decisions/](docs/decisions/README.md) — Architektur-Entscheidungen (ADRs)
 - [docs/BACKLOG.md](docs/BACKLOG.md) — Backlog / spätere Ideen
-- [docs/CHANGELOG.md](docs/CHANGELOG.md) — Änderungslog + Umsetzungsnotizen
+- [docs/CHANGELOG.md](docs/CHANGELOG.md) — Änderungslog
 
 Zur Arbeitsweise (Orchestrator mit den Subagent-Rollen `builder`, `reviewer`) siehe [`CLAUDE.md`](CLAUDE.md).
