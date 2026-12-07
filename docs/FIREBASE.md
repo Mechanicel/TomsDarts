@@ -68,10 +68,11 @@ als optionale Ergänzung später).
 - **Checkout-Quote (%):** Anteil erfolgreich geschlossener Beine / Spiele.
 - Evtl. weitere: Trefferverteilung, Beste Session, …
 
-**Aggregation & Abfrage:**
-- Lokal berechnete Kennzahlen werden (opt-in) ins Cloud-Profil uploaded.
-- Backend (Cloud Function oder aggregierte Firestore-Queries) berechnet Rankings.
-- Client fragt Top-100 (oder Top-10 unter Freunden) ab → zeigt Leaderboard-Screen.
+**Aggregation & Abfrage:** umgesetzt nach [ADR-0046](decisions/0046-leaderboard-stats-upload.md)
+— Schalter „Statistik teilen" lädt die lokal berechneten X01-Kennzahlen nach `leaderboard/{uid}`;
+die Bestenliste fragt Top 100 ab 10 Legs ab (`x01Legs >= 10`, sortiert nach 3DA, Composite-Index
+in [`firestore.indexes.json`](../firestore.indexes.json)); „Freunde" lädt die Einträge der Freunde
+per Dokument-ID. Keine Cloud Functions; Werte sind selbst gemeldet.
 
 **Anti-Cheat:**
 - Bei Selbsteingabe von Würfen besteht Cheat-Risiko. Mitigationen:
@@ -247,8 +248,15 @@ bis dahin lehnt die Datenbank im Produktionsmodus jeden Zugriff ab (die App zeig
 3. Optional im **Regel-Playground** prüfen: `get` auf `profiles/<uid>` angemeldet erlaubt,
    `list` auf `profiles` verweigert.
 Alternativ per CLI: `firebase deploy --only firestore:rules` (nutzt `firebase.json`).
-Nach jeder Änderung an `firestore.rules` erneut veröffentlichen. Indizes sind nicht nötig
-(nur Einzelfeld-/`array-contains`-Abfragen).
+Nach jeder Änderung an `firestore.rules` erneut veröffentlichen (seit dem Leaderboard,
+ADR-0046, ist `leaderboard/{uid}` enthalten).
+
+**Composite-Index für die Bestenliste** (einmalig, sonst zeigt „Alle" einen Ladefehler):
+Collection `leaderboard`, Felder `x01ThreeDartAverage` absteigend + `x01Legs` aufsteigend.
+Entweder `firebase deploy --only firestore:indexes` (nutzt `firestore.indexes.json` über
+`firebase.json`) oder Console → Firestore → **Indizes** → Composite-Index anlegen. Alternativ
+enthält die Fehlermeldung der ersten Abfrage (Logcat, `FAILED_PRECONDITION`) einen direkten
+Console-Link zum Anlegen. Die Freunde-Ansicht braucht keinen Index.
 
 ## Offene Fragen
 

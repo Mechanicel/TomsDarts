@@ -308,6 +308,8 @@ mit folgendem Zuschnitt. Diese Punkte sind bewusst **nicht** in v1, sondern auf 
   Metadaten haben; mit dem nächsten Kotlin-Update auf BoM 35.x / `googleid` 1.2.x gehen.
 - **Freunde: Offline-Cache, Live-Updates, Rules-Tests** — Freundesliste lokal cachen, Snapshot-Listener statt „Aktualisieren", `firestore.rules` mit dem Emulator testen ([ADR-0045](decisions/0045-firestore-datenmodell-freunde.md)).
 - **Freunde auf echtem Gerät mit zwei Konten durchspielen** (nach dem Veröffentlichen der Rules).
+- **Leaderboard-Anti-Cheat:** Werte sind selbst gemeldet (ADR-0046); Plausibilitätsprüfung/Markierung bräuchte Server-Logik (Cloud Functions, Blaze).
+- **Leaderboard: eigene Position außerhalb der Top 100** anzeigen (Zählabfrage) und weitere Ranglisten (First-9, Zeiträume).
 
 ### Delight-Overlay (Phase 6) — Bewusst zurückgestellt
 

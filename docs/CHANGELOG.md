@@ -2298,3 +2298,11 @@ reserviertem 8-stelligem Freundescode, geschrieben nach Login/Profilwechsel; Fre
 „Freunde"). Echter `CloudDataCleaner`; strikte `firestore.rules` im Repo ([ADR-0045](decisions/0045-firestore-datenmodell-freunde.md)).
 **Auswirkung:** Weiter lazy — Firestore startet erst mit Konto; offline klare Meldung statt Hänger.
 Rules muss Tom in der Console veröffentlichen ([FIREBASE](FIREBASE.md#security-rules-veröffentlichen)).
+
+### Phase 7 — Stats-Upload + Leaderboard
+
+**Was/Warum:** Konto-Schalter „Statistik teilen" (Default aus) lädt X01-3DA, Legs, Checkout-Quote
+und First-9 nach `leaderboard/{uid}` (beim Einschalten, beim Öffnen der Bestenliste, still nach
+jedem X01-Match); neue Bestenliste „Alle"/„Freunde" ab 10 Legs ([ADR-0046](decisions/0046-leaderboard-stats-upload.md)).
+**Auswirkung:** Ohne Konto/Schalter kein Netz; Ausschalten und Konto löschen entfernen den Eintrag.
+Tom muss Rules neu veröffentlichen und den Composite-Index anlegen ([FIREBASE](FIREBASE.md#security-rules-veröffentlichen)).
