@@ -252,11 +252,13 @@ Nach jeder Änderung an `firestore.rules` erneut veröffentlichen (seit dem Lead
 ADR-0046, ist `leaderboard/{uid}` enthalten).
 
 **Composite-Index für die Bestenliste** (einmalig, sonst zeigt „Alle" einen Ladefehler):
-Collection `leaderboard`, Felder `x01ThreeDartAverage` absteigend + `x01Legs` aufsteigend.
+Collection `leaderboard`, Felder `x01ThreeDartAverage` absteigend + `x01Legs` absteigend
+(passend zur Abfrage `x01Legs >= 10`, sortiert nach 3DA absteigend, dann Legs absteigend).
 Entweder `firebase deploy --only firestore:indexes` (nutzt `firestore.indexes.json` über
 `firebase.json`) oder Console → Firestore → **Indizes** → Composite-Index anlegen. Alternativ
 enthält die Fehlermeldung der ersten Abfrage (Logcat, `FAILED_PRECONDITION`) einen direkten
-Console-Link zum Anlegen. Die Freunde-Ansicht braucht keinen Index.
+Console-Link zum Anlegen — er nennt genau den benötigten Index, falls der hier beschriebene
+nicht passt. Die Freunde-Ansicht braucht keinen Index.
 
 ## Offene Fragen
 

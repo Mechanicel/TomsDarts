@@ -16,11 +16,13 @@ Freunde-Abfrage und wie weit man den Werten vertraut.
 - **Selbst gemeldet:** Ohne Server-Logik ist Cheaten nicht verhinderbar; Anti-Cheat ist bewusst
   außen vor (BACKLOG). Der Screen weist darauf hin.
 - **Mindest-Legs `LEADERBOARD_MIN_LEGS = 10`**, Top 100 per Query `x01Legs >= 10`
-  orderBy `x01ThreeDartAverage desc` (Composite-Index in `firestore.indexes.json`).
+  orderBy `x01ThreeDartAverage desc`, `x01Legs desc` (Composite-Index, beide absteigend, in
+  `firestore.indexes.json`).
 - **Opt-in-Schalter „Statistik teilen"** (Konto-Screen, Default aus, lokal im Konto-DataStore als
-  UID). Upload: beim Einschalten, beim Öffnen des Leaderboards und nach jedem beendeten X01-Match
+  Menge der UIDs, für die geteilt wird). Upload: beim Einschalten, beim Öffnen des Leaderboards und nach jedem beendeten X01-Match
   (still im App-Scope, Fehler verschluckt). Ohne Konto/Schalter kein Netz. Ausschalten löscht den
-  Eintrag zuerst (scheitert es, bleibt der Schalter an); Konto löschen löscht ihn ebenfalls.
+  Eintrag zuerst (scheitert es, bleibt der Schalter an); Konto löschen löscht ihn ebenfalls —
+  unter demselben Mutex wie der Upload, damit ein laufender Auto-Upload ihn nicht neu anlegt.
   Logout lässt Eintrag und Schalter für dieselbe UID stehen (kein Netz beim Logout).
 - **Freunde-Ansicht:** Freundes-UIDs + eigene UID, per `documentId in [...]` in Blöcken à 10
   geladen und lokal gerankt; Freunde unter der Schwelle erscheinen ausgegraut ohne Platz.

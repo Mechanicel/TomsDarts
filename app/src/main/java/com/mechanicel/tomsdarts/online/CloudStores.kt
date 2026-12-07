@@ -92,13 +92,18 @@ interface FriendsStore {
 class CloudAccountCleaner(
     private val profileStore: CloudProfileStore,
     private val friendsStore: FriendsStore,
-    private val leaderboardStore: LeaderboardStore? = null,
+    private val leaderboardCleaner: LeaderboardEntryCleaner? = null,
 ) : CloudDataCleaner {
     override suspend fun deleteCloudData(uid: String) {
-        leaderboardStore?.delete(uid)
+        leaderboardCleaner?.deleteEntryForAccountDeletion(uid)
         friendsStore.deleteAllFor(uid)
         profileStore.deleteProfile(uid)
     }
+}
+
+/** Loescht den Leaderboard-Eintrag beim Konto loeschen (ADR-0046). */
+fun interface LeaderboardEntryCleaner {
+    suspend fun deleteEntryForAccountDeletion(uid: String)
 }
 
 /** Freundescodes: 8 Zeichen aus einem eindeutigen Alphabet (ohne 0/O, 1/I/L). */

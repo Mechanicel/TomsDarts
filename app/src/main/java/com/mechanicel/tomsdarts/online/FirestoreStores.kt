@@ -306,6 +306,8 @@ class FirestoreLeaderboardStore(private val firebase: LazyFirebase) : Leaderboar
         db.collection(LEADERBOARD)
             .whereGreaterThanOrEqualTo(LeaderboardFields.X01_LEGS, minLegs.toLong())
             .orderBy(LeaderboardFields.THREE_DART_AVERAGE, Query.Direction.DESCENDING)
+            // explizit = implizite Sortierung der Ungleichung; passt zum Index (beide DESC)
+            .orderBy(LeaderboardFields.X01_LEGS, Query.Direction.DESCENDING)
             .limit(limit.toLong())
             .get(Source.SERVER).await()
             .documents.mapNotNull(::toEntry)

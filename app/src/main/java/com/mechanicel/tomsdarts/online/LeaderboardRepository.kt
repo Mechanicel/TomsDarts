@@ -50,7 +50,7 @@ class LeaderboardRepository(
     private val legsSource: X01LegsSource,
     private val leaderboardStore: LeaderboardStore,
     private val friendsStore: FriendsStore,
-) {
+) : LeaderboardEntryCleaner {
 
     private val mutex = Mutex()
 
@@ -103,6 +103,23 @@ class LeaderboardRepository(
         val metrics = computeX01Metrics(legsSource.x01Legs(playerId), playerId)
         leaderboardStore.upsert(uid, leaderboardStats(name, metrics))
         return UploadResult.UPLOADED
+    }
+
+    /**
+     * Konto loeschen (ADR-0046): unter dem [Mutex] erst „Statistik teilen" lokal
+     * aus, dann `leaderboard/{uid}` loeschen - ein laufender Auto-Upload ist dann
+     * fertig, ein spaeterer sieht den Schalter aus und legt nichts neu an.
+     * Scheitert das Loeschen, wird der Schalter wiederhergestellt.
+     */
+    override suspend fun deleteEntryForAccountDeletion(uid: String) = mutex.withLock {
+        val wasSharing = localStore.account.first()?.shareStats == true
+        localStore.setShareStats(false)
+        try {
+            leaderboardStore.delete(uid)
+        } catch (error: Exception) {
+            if (wasSharing) localStore.setShareStats(true)
+            throw error
+        }
     }
 
     /** Globales Leaderboard: Top [LEADERBOARD_LIMIT] ab [LEADERBOARD_MIN_LEGS] Legs. */

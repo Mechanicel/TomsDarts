@@ -6,6 +6,7 @@ import com.mechanicel.tomsdarts.analytics.AnalyticsVisit
 import com.mechanicel.tomsdarts.data.entity.Player
 import com.mechanicel.tomsdarts.game.GameModeCatalog
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -206,7 +207,7 @@ class LeaderboardRepositoryTest {
     @Test
     fun kontoLoeschenEntferntLeaderboardEintragUndSchalter() = runTest {
         val gateway = FakeAuthGateway()
-        val account = AccountRepository(store, gateway, CloudAccountCleaner(cloud, cloud, leaderboard))
+        val account = AccountRepository(store, gateway, CloudAccountCleaner(cloud, cloud, repository))
         account.signIn("t")
         leaderboard.docs["uid-1"] = testStats("Tom", 50.0, 20)
         store.setShareStats(true)
@@ -217,5 +218,59 @@ class LeaderboardRepositoryTest {
         assertEquals("delete:uid-1", leaderboard.calls.first())
         account.signIn("t")
         assertEquals(false, shareFlag())
+    }
+
+    @Test
+    fun kontoLoeschenWartetAufLaufendenUploadUndLegtNichtsNeuAn() = runTest {
+        val gateway = FakeAuthGateway()
+        val account = AccountRepository(store, gateway, CloudAccountCleaner(cloud, cloud, repository))
+        account.signIn("t")
+        store.linkPlayer(1)
+        store.setShareStats(true)
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        leaderboard.upsertGate = gate
+
+        val upload = LeaderboardAutoUpload(repository, backgroundScope).launchUpload()
+        testScheduler.runCurrent()
+        val deletion = backgroundScope.launch { account.deleteAccount("fresh") }
+        testScheduler.runCurrent()
+        assertEquals("Loeschen wartet auf den Upload", listOf("upsert:uid-1"), leaderboard.calls)
+
+        gate.complete(Unit)
+        upload.join()
+        deletion.join()
+        // ein spaeterer Auto-Upload sieht den Schalter aus
+        LeaderboardAutoUpload(repository, backgroundScope).launchUpload().join()
+
+        assertEquals(listOf("upsert:uid-1", "delete:uid-1"), leaderboard.calls)
+        assertFalse(leaderboard.docs.containsKey("uid-1"))
+    }
+
+    @Test
+    fun kontoLoeschenFehlerStelltSchalterWiederHer() = runTest {
+        signedIn(share = true)
+        leaderboard.failure = OnlineException(OnlineError.NETWORK)
+        assertTrue(runCatching { repository.deleteEntryForAccountDeletion("me") }.isFailure)
+        assertEquals(true, shareFlag())
+    }
+
+    @Test
+    fun teilenSchalterJeKontoGetrennt() = runTest {
+        val gateway = FakeAuthGateway()
+        val account = AccountRepository(store, gateway)
+        account.signIn("t")
+        store.setShareStats(true)
+        account.signOut()
+
+        gateway.signInResult = AccountUser("other", null)
+        account.signIn("t")
+        store.setShareStats(true)
+        store.setShareStats(false)
+        store.setShareStats(true)
+        account.deleteAccount("fresh")
+
+        gateway.signInResult = AccountUser("uid-1", null)
+        account.signIn("t")
+        assertEquals("Schalter von Konto A bleibt erhalten", true, shareFlag())
     }
 }

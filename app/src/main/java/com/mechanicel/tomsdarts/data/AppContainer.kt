@@ -81,7 +81,7 @@ class AppContainer(context: Context) {
         AccountRepository(
             localStore = accountLocalStore,
             authGateway = FirebaseAuthGateway(firebase),
-            cloudDataCleaner = CloudAccountCleaner(cloudProfileStore, friendsStore, leaderboardStore),
+            cloudDataCleaner = CloudAccountCleaner(cloudProfileStore, friendsStore, leaderboardRepository),
             cloudProfileStore = cloudProfileStore,
         )
     }

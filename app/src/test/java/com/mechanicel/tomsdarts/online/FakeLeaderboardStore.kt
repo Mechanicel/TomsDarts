@@ -10,6 +10,9 @@ class FakeLeaderboardStore : LeaderboardStore {
 
     /** Nur [upsert] scheitert (Rest laeuft normal). */
     var upsertFailure: OnlineException? = null
+
+    /** Haelt [upsert] an, bis das Deferred erfuellt ist (Nebenlaeufigkeit pruefen). */
+    var upsertGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
     val docs = linkedMapOf<String, LeaderboardStats>()
 
     /** Groessen der `in`-Abfragen von [entriesFor] (Chunking pruefen). */
@@ -23,6 +26,7 @@ class FakeLeaderboardStore : LeaderboardStore {
     override suspend fun upsert(uid: String, stats: LeaderboardStats) {
         call("upsert:$uid")
         upsertFailure?.let { throw it }
+        upsertGate?.await()
         docs[uid] = stats
     }
 
