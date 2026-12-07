@@ -45,14 +45,16 @@ class AccountRepository(
     }
 
     /**
-     * Loescht das Konto: zuerst die Cloud-Daten ([CloudDataCleaner]), dann den
-     * Firebase-Nutzer (mit Re-Authentifizierung per [freshIdToken]), zuletzt den
-     * lokalen Konto-Zustand. Lokale Spieler/Matches/Statistiken bleiben erhalten.
+     * Loescht das Konto in fester Reihenfolge: Re-Authentifizierung per
+     * [freshIdToken] -> Cloud-Daten ([CloudDataCleaner]) -> Firebase-Nutzer ->
+     * lokaler Konto-Zustand. Scheitert die Re-Authentifizierung, bleiben die
+     * Cloud-Daten unangetastet. Lokale Spieler/Matches/Statistiken bleiben erhalten.
      */
     suspend fun deleteAccount(freshIdToken: String) {
+        authGateway.reauthenticate(freshIdToken)
         val local = localStore.account.first()
         if (local != null) cloudDataCleaner.deleteCloudData(local.uid)
-        authGateway.deleteCurrentUser(freshIdToken)
+        authGateway.deleteCurrentUser()
         localStore.clear()
     }
 

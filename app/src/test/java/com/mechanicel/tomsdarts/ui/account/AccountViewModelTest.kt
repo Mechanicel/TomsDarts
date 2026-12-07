@@ -240,7 +240,7 @@ class AccountViewModelTest {
         runCurrent()
 
         assertEquals(2, tokenSource.requests)
-        assertEquals("delete:frisch", gateway.calls.last())
+        assertEquals(listOf("reauth:frisch", "delete"), gateway.calls.takeLast(2))
         assertEquals(AccountUiState.SignedOut(), viewModel.uiState.value)
         assertEquals(AccountMessage.ACCOUNT_DELETED, viewModel.message.value)
     }
@@ -257,7 +257,7 @@ class AccountViewModelTest {
         runCurrent()
 
         assertTrue(viewModel.uiState.value is AccountUiState.SignedIn)
-        assertTrue(gateway.calls.none { it.startsWith("delete") })
+        assertTrue(gateway.calls.none { it == "delete" })
         assertNull(viewModel.message.value)
     }
 

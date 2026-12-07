@@ -63,6 +63,11 @@ class CredentialManagerGoogleIdTokenSource(
             GoogleIdTokenResult.NoCredential
         } catch (error: GetCredentialException) {
             GoogleIdTokenResult.Failure
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (unexpected: Exception) {
+            // z.B. SecurityException/IllegalStateException aus Play-Diensten: kein Absturz.
+            GoogleIdTokenResult.Failure
         }
     }
 

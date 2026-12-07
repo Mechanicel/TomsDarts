@@ -18,15 +18,15 @@ class AccountRepositoryTest {
 
     private val gateway = FakeAuthGateway()
     private val cleanedUids = mutableListOf<String>()
-    /** Ob der Auth-Nutzer zum Zeitpunkt der Cloud-Loeschung schon geloescht war. */
-    private val userDeletedBeforeClean = mutableListOf<Boolean>()
+    /** Gateway-Aufrufe zum Zeitpunkt der Cloud-Loeschung (prueft die Reihenfolge). */
+    private val gatewayCallsAtClean = mutableListOf<List<String>>()
     private val store = AccountLocalStore(InMemoryPreferencesDataStore())
     private val repository = AccountRepository(
         localStore = store,
         authGateway = gateway,
         cloudDataCleaner = CloudDataCleaner { uid ->
             cleanedUids += uid
-            userDeletedBeforeClean += gateway.calls.any { it.startsWith("delete") }
+            gatewayCallsAtClean += gateway.calls.toList()
         },
     )
 
@@ -114,16 +114,33 @@ class AccountRepositoryTest {
     }
 
     @Test
-    fun deleteAccountLoeschtErstCloudDatenDannNutzerDannLokal() = runTest {
+    fun deleteAccountReihenfolgeReauthCloudNutzerLokal() = runTest {
         repository.signIn("tok")
         repository.linkPlayer(3)
 
         repository.deleteAccount("frisch")
 
         assertEquals(listOf("uid-1"), cleanedUids)
-        assertEquals(listOf(false), userDeletedBeforeClean)
-        assertEquals("delete:frisch", gateway.calls.last())
+        // Zum Zeitpunkt der Cloud-Loeschung: re-authentifiziert, Nutzer noch nicht geloescht.
+        assertEquals(listOf(listOf("signIn:tok", "reauth:frisch")), gatewayCallsAtClean)
+        assertEquals(listOf("signIn:tok", "reauth:frisch", "delete"), gateway.calls)
         assertNull(repository.account.first())
+    }
+
+    @Test
+    fun reauthFehlerLaesstCloudDatenUndKontoUnangetastet() = runTest {
+        repository.signIn("tok")
+        gateway.reauthFailure = OnlineException(OnlineError.UNKNOWN)
+
+        try {
+            repository.deleteAccount("frisch")
+            fail("OnlineException erwartet")
+        } catch (expected: OnlineException) {
+            // erwartet
+        }
+        assertTrue("Cloud-Daten duerfen nicht geloescht werden", cleanedUids.isEmpty())
+        assertTrue(gateway.calls.none { it == "delete" })
+        assertEquals("uid-1", repository.account.first()?.uid)
     }
 
     @Test
@@ -155,7 +172,7 @@ class AccountRepositoryTest {
         } catch (expected: OnlineException) {
             // erwartet
         }
-        assertTrue(gateway.calls.none { it.startsWith("delete") })
+        assertTrue(gateway.calls.none { it == "delete" })
         assertEquals("uid-1", failing.account.first()?.uid)
     }
 

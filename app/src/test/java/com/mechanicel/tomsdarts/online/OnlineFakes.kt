@@ -44,6 +44,9 @@ class FakeAuthGateway : AuthGateway {
     var signInResult: AccountUser = AccountUser(uid = "uid-1", email = "tom@example.com")
     var failure: OnlineException? = null
 
+    /** Nur die Re-Authentifizierung schlaegt fehl (Rest laeuft normal). */
+    var reauthFailure: OnlineException? = null
+
     override fun currentUser(): AccountUser? {
         calls += "currentUser"
         return user
@@ -62,8 +65,14 @@ class FakeAuthGateway : AuthGateway {
         user = null
     }
 
-    override suspend fun deleteCurrentUser(freshIdToken: String) {
-        calls += "delete:$freshIdToken"
+    override suspend fun reauthenticate(freshIdToken: String) {
+        calls += "reauth:$freshIdToken"
+        reauthFailure?.let { throw it }
+        failure?.let { throw it }
+    }
+
+    override suspend fun deleteCurrentUser() {
+        calls += "delete"
         failure?.let { throw it }
         user = null
     }

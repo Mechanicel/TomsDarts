@@ -45,9 +45,14 @@ class FirebaseAuthGateway(context: Context) : AuthGateway {
         auth.signOut()
     }
 
-    override suspend fun deleteCurrentUser(freshIdToken: String) = mapErrors {
+    override suspend fun reauthenticate(freshIdToken: String) = mapErrors {
         val user = auth.currentUser ?: throw OnlineException(OnlineError.ACCOUNT_INVALID)
         user.reauthenticate(GoogleAuthProvider.getCredential(freshIdToken, null)).await()
+        Unit
+    }
+
+    override suspend fun deleteCurrentUser() = mapErrors {
+        val user = auth.currentUser ?: throw OnlineException(OnlineError.ACCOUNT_INVALID)
         user.delete().await()
         Unit
     }

@@ -21,10 +21,13 @@ interface AuthGateway {
     suspend fun signOut()
 
     /**
-     * Loescht den aktuellen Firebase-Nutzer. Firebase verlangt dafuer eine
-     * frische Anmeldung; daher wird mit [freshIdToken] zuerst re-authentifiziert.
+     * Re-authentifiziert den aktuellen Nutzer mit einem frischen Google-ID-Token.
+     * Firebase verlangt das vor dem Loeschen; muss vor [deleteCurrentUser] laufen.
      */
-    suspend fun deleteCurrentUser(freshIdToken: String)
+    suspend fun reauthenticate(freshIdToken: String)
+
+    /** Loescht den aktuellen Firebase-Nutzer (nach [reauthenticate]). */
+    suspend fun deleteCurrentUser()
 }
 
 /**

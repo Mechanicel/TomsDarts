@@ -25,8 +25,10 @@ wie das Konto mit den lokalen Profilen verbunden wird. Tom hat im Dezember 2026 
    Button) und der Web-Client-ID (`R.string.default_web_client_id`) als `serverClientId`. Der
    Credential Manager braucht einen Activity-Context: Der Konto-Screen reicht ihn an das
    ViewModel durch, das ihn nur für die Dauer der Anfrage hält. Konto löschen fordert vorher
-   ein frisches Google-Token an (Firebase verlangt eine frische Anmeldung), löscht dann die
-   Cloud-Daten (`CloudDataCleaner`, bis zum Firestore-Grundgerüst ein No-op) und den Auth-Nutzer.
+   ein frisches Google-Token an (Firebase verlangt eine frische Anmeldung). Feste Reihenfolge:
+   Re-Authentifizierung → Cloud-Daten (`CloudDataCleaner`, bis zum Firestore-Grundgerüst ein
+   No-op) → Auth-Nutzer → lokaler Zustand; scheitert die Re-Authentifizierung, bleiben die
+   Cloud-Daten unangetastet.
    Lokale Spieler, Matches und Statistiken bleiben immer erhalten.
 3. **Architektur:** Paket `online/` mit SDK-freien Interfaces (`AuthGateway`,
    `GoogleIdTokenSource`, `CloudDataCleaner`) und Firebase-/Credential-Manager-Implementierungen;
@@ -49,5 +51,6 @@ wie das Konto mit den lokalen Profilen verbunden wird. Tom hat im Dezember 2026 
   Beim nächsten Kotlin-Update anheben.
 - Firestore ist eingebunden, aber noch ungenutzt; Security Rules müssen vor dem ersten
   Firestore-Zugriff in der Console veröffentlicht werden (Roadmap-Punkt für Tom).
-- Gegen Backup-Restore ohne Firebase-Sitzung gleicht der Konto-Screen beim Öffnen das lokale
-  Konto mit `currentUser` ab und meldet lokal ab, wenn sie nicht passen.
+- `datastore/account.preferences_pb` ist von Cloud-Backup und Geräte-Transfer ausgeschlossen
+  (`backup_rules.xml`, `data_extraction_rules.xml`). Zusätzlich gleicht der Konto-Screen beim
+  Öffnen das lokale Konto mit `currentUser` ab und meldet lokal ab, wenn sie nicht passen.
