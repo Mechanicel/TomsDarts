@@ -87,22 +87,13 @@ als optionale Ergänzung später).
   ablehnen.
 - **Verwaltung:** Freund entfernen (bidirektional).
 
-**Datenmodell (Firestore):**
-```
-users/{userId}
-  ├── email: string
-  ├── displayName: string
-  └── …
+**Datenmodell (Firestore):** umgesetzt nach [ADR-0045](decisions/0045-firestore-datenmodell-freunde.md)
+— privates `users/{uid}`, öffentliches Minimal-Profil `profiles/{uid}`, reservierte
+`friendCodes/{code}`, `friendRequests/{from_to}` und `friendships/{uidA_uidB}`; Regeln in
+[`firestore.rules`](../firestore.rules). Freundescode: 8 Zeichen, angezeigt als `ABCD-EFGH`.
 
-friendships/{userId}
-  └── {friendUserId}: { status: "accepted", createdAt: timestamp }
-
-friendRequests/{userId}
-  └── {senderId}: { sentAt: timestamp, status: "pending" }
-```
-
-**Offline-Fallback:** Freundesliste wird lokal gecacht; App funktioniert mit
-veraltetem Stand, synct bei Verbindung nach.
+**Offline:** Der Freunde-Screen zeigt ohne Verbindung eine klare Meldung mit „Erneut
+versuchen"; ein lokaler Cache der Freundesliste ist zurückgestellt.
 
 ### Freunde-Leaderboards
 
@@ -242,20 +233,22 @@ und authentifiziert. Offline-Nutzer laden kein AdMob-SDK, sehen keine Ads.
 - Konto-Löschungs-Prozess: In-App-Menü → „Konto löschen" → Cloud-Daten + Auth
   gelöscht, lokale Daten bleiben.
 
-**Datensicherheit (Security Rules):**
-```
-// Beispiel: Nutzer darf nur sein eigenes Profil lesen
-match /users/{userId} {
-  allow read: if request.auth.uid == userId;
-  allow write: if request.auth.uid == userId;
-}
+**Datensicherheit (Security Rules):** strikte Regeln in [`firestore.rules`](../firestore.rules)
+(Eigentümer-Prinzip, Feld-/Typ-/Längenprüfung, kein Auflisten fremder Profile), siehe
+[ADR-0045](decisions/0045-firestore-datenmodell-freunde.md).
 
-// Freundschaften: beidseitig
-match /friendships/{userId} {
-  allow read: if request.auth.uid == userId;
-  allow write: if request.auth.uid == userId;
-}
-```
+### Security Rules veröffentlichen
+
+Die Regeln werden manuell veröffentlicht (Tom), **bevor** die Freunde-Funktion genutzt wird —
+bis dahin lehnt die Datenbank im Produktionsmodus jeden Zugriff ab (die App zeigt dann
+„Freunde konnten nicht geladen werden").
+1. Firebase Console → Projekt `tomsdarts` → **Firestore Database** → Tab **Regeln**.
+2. Inhalt von `firestore.rules` (Repo-Root) vollständig einfügen → **Veröffentlichen**.
+3. Optional im **Regel-Playground** prüfen: `get` auf `profiles/<uid>` angemeldet erlaubt,
+   `list` auf `profiles` verweigert.
+Alternativ per CLI: `firebase deploy --only firestore:rules` (nutzt `firebase.json`).
+Nach jeder Änderung an `firestore.rules` erneut veröffentlichen. Indizes sind nicht nötig
+(nur Einzelfeld-/`array-contains`-Abfragen).
 
 ## Offene Fragen
 

@@ -2289,3 +2289,12 @@ Logout, „Konto löschen" und Auswahl „mein Profil" (Anzeigename = Name des l
 nach aktivem Login; Room-Schema unverändert. Entscheidungen in [ADR-0044](decisions/0044-online-schicht-umsetzung.md).
 **Umsetzungsnotiz:** Paket `online/` hinter Interfaces, Tests mit Fakes; BoM 35 / `googleid` 1.2
 scheitern an Kotlin-2.4-Metadaten (Projekt: Kotlin 2.2.10).
+
+### Phase 7 — Firestore-Grundgerüst + Freunde
+
+**Was/Warum:** Nutzer-Dokumente (`users` privat, `profiles` öffentlich) mit transaktional
+reserviertem 8-stelligem Freundescode, geschrieben nach Login/Profilwechsel; Freunde per Code
+(Anfrage senden, annehmen, ablehnen, zurückziehen, entfernen) und neuer Freunde-Screen (Konto ›
+„Freunde"). Echter `CloudDataCleaner`; strikte `firestore.rules` im Repo ([ADR-0045](decisions/0045-firestore-datenmodell-freunde.md)).
+**Auswirkung:** Weiter lazy — Firestore startet erst mit Konto; offline klare Meldung statt Hänger.
+Rules muss Tom in der Console veröffentlichen ([FIREBASE](FIREBASE.md#security-rules-veröffentlichen)).
