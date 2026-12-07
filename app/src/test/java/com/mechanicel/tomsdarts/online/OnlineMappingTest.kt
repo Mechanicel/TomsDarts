@@ -5,6 +5,7 @@ import androidx.credentials.PasswordCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.firestore.FirebaseFirestoreException
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,6 +21,22 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class OnlineMappingTest {
+
+    @Test
+    fun firestoreFehler() {
+        assertEquals(
+            OnlineError.NETWORK,
+            mapFirebaseError(FirebaseFirestoreException("offline", FirebaseFirestoreException.Code.UNAVAILABLE)),
+        )
+        assertEquals(
+            OnlineError.NETWORK,
+            mapFirebaseError(FirebaseFirestoreException("lahm", FirebaseFirestoreException.Code.DEADLINE_EXCEEDED)),
+        )
+        assertEquals(
+            OnlineError.UNKNOWN,
+            mapFirebaseError(FirebaseFirestoreException("rules", FirebaseFirestoreException.Code.PERMISSION_DENIED)),
+        )
+    }
 
     @Test
     fun netzwerkfehler() {

@@ -1,0 +1,134 @@
+rules_version = '2';
+
+// TomsDarts - Firestore Security Rules (ADR-0045).
+// Veroeffentlichung manuell in der Firebase Console (Firestore > Regeln),
+// Anleitung in docs/FIREBASE.md. Alles nicht explizit Erlaubte ist verboten.
+//
+// Datenmodell:
+//   users/{uid}            privat: displayName, friendCode, createdAt, updatedAt
+//   profiles/{uid}         oeffentlich (nur angemeldet, nur Einzelabruf): displayName, friendCode, updatedAt
+//   friendCodes/{code}     Reservierung: uid
+//   friendRequests/{from_to}  from, to, createdAt
+//   friendships/{uidA_uidB}   members [uidA, uidB] (sortiert), createdAt
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validName(name) {
+      return name is string && name.size() > 0 && name.size() <= 60;
+    }
+
+    function validCode(code) {
+      return code is string && code.matches('^[A-HJKMNP-Z2-9]{8}$');
+    }
+
+    function codeDoc(code) {
+      return /databases/$(database)/documents/friendCodes/$(code);
+    }
+
+    // Der Freundescode gehoert nach diesem Schreibvorgang (Transaktion) dem Nutzer.
+    function ownsCodeAfter(uid, code) {
+      return validCode(code)
+        && existsAfter(codeDoc(code))
+        && getAfter(codeDoc(code)).data.uid == uid;
+    }
+
+    function pairId(a, b) {
+      return a < b ? a + '_' + b : b + '_' + a;
+    }
+
+    // Ist der angemeldete Nutzer Teil der Dokument-ID "a_b"?
+    function inIdPair(id) {
+      return signedIn() && request.auth.uid in id.split('_');
+    }
+
+    // ---- Nutzer -------------------------------------------------------------
+
+    match /users/{uid} {
+      allow get, delete: if isUser(uid);
+      allow create: if isUser(uid)
+        && request.resource.data.keys().hasOnly(['displayName', 'friendCode', 'createdAt', 'updatedAt'])
+        && validName(request.resource.data.displayName)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && ownsCodeAfter(uid, request.resource.data.friendCode);
+      allow update: if isUser(uid)
+        && request.resource.data.keys().hasOnly(['displayName', 'friendCode', 'createdAt', 'updatedAt'])
+        && validName(request.resource.data.displayName)
+        && request.resource.data.friendCode == resource.data.friendCode
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && ownsCodeAfter(uid, request.resource.data.friendCode);
+    }
+
+    match /profiles/{uid} {
+      // Einzelabruf fuer angemeldete Nutzer (Namen von Freunden/Anfragen); kein Auflisten.
+      allow get: if signedIn();
+      allow delete: if isUser(uid);
+      allow create, update: if isUser(uid)
+        && request.resource.data.keys().hasOnly(['displayName', 'friendCode', 'updatedAt'])
+        && validName(request.resource.data.displayName)
+        && request.resource.data.updatedAt == request.time
+        && ownsCodeAfter(uid, request.resource.data.friendCode);
+    }
+
+    match /friendCodes/{code} {
+      // Nachschlagen per Code ja, Auflisten aller Codes nein.
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && validCode(code)
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // ---- Freunde ------------------------------------------------------------
+
+    match /friendRequests/{requestId} {
+      allow get: if inIdPair(requestId);
+      allow list: if signedIn()
+        && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'createdAt'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string
+        && request.resource.data.to != request.auth.uid
+        && requestId == request.auth.uid + '_' + request.resource.data.to
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/profiles/$(request.resource.data.to))
+        && !exists(/databases/$(database)/documents/friendships/$(pairId(request.auth.uid, request.resource.data.to)))
+        && !exists(/databases/$(database)/documents/friendRequests/$(request.resource.data.to + '_' + request.auth.uid));
+      // Absender zieht zurueck, Empfaenger lehnt ab bzw. nimmt an.
+      allow delete: if signedIn()
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+
+    match /friendships/{friendshipId} {
+      allow get: if inIdPair(friendshipId);
+      allow list: if signedIn() && request.auth.uid in resource.data.members;
+      // Nur der Empfaenger einer offenen Anfrage legt die Freundschaft an.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['members', 'createdAt'])
+        && request.resource.data.members is list
+        && request.resource.data.members.size() == 2
+        && request.resource.data.members[0] < request.resource.data.members[1]
+        && request.auth.uid in request.resource.data.members
+        && friendshipId == request.resource.data.members[0] + '_' + request.resource.data.members[1]
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/friendRequests/$(otherMember(request.resource.data.members) + '_' + request.auth.uid));
+      // Beide Seiten duerfen die Freundschaft beenden.
+      allow delete: if signedIn() && request.auth.uid in resource.data.members;
+    }
+
+    function otherMember(members) {
+      return members[0] == request.auth.uid ? members[1] : members[0];
+    }
+  }
+}
