@@ -26,43 +26,26 @@
 | Lint | `./gradlew lint` |
 | Voller Check (Build + Tests + Lint) | `./gradlew build` |
 
-## Arbeitsmodell: Orchestrator + Builder
+## Arbeitsmodell (schlank, ADR-0043)
 
-**Zentrale Steuerung — `docs/ROADMAP.md`:** Diese Datei ist der Taktgeber (Single Source of Truth für die Bau-Reihenfolge) von TomsDarts. Der Orchestrator arbeitet sie **von oben nach unten** ab und zieht **so viele Aufgaben wie möglich am Stück** durch — kein Stopp nach jeder Aufgabe. Aufgaben, deren Vorbedingungen noch offen sind, werden nicht begonnen; bei Unklarheit oder offener Produktentscheidung fragt der Orchestrator nach statt zu raten. Jeder Roadmap-Eintrag ist **atomar** (eine PR-große, unabhängig mergebare Änderung, Einzeiler + Link — keine mehrzeilige Prosa).
+**Taktgeber:** `docs/ROADMAP.md` von oben nach unten. Der Orchestrator (CLI-Session) arbeitet ohne Stopp durch und fragt Tom nur bei Blockern (fehlende Konten/Konsolen-Zugriffe) oder echten Produktentscheidungen.
 
-**Doku-Struktur (`docs/`):** Die Projekt-Doku ist nach Belang aufgeteilt (siehe [ADR-0016](docs/decisions/0016-doku-struktur-aufteilung.md)):
-- `docs/README.md` — Wegweiser/Index über die Doku-Dateien.
-- `docs/ROADMAP.md` — die atomare Bau-Checkliste (Taktgeber).
-- `docs/BACKLOG.md` — zurückgestellte Ideen / offene Produktentscheidungen.
-- `docs/CHANGELOG.md` — chronologisches Änderungslog + ausführliche Umsetzungsnotizen.
-- `docs/FIREBASE.md` — Konzept der optionalen Firebase-/Online-Schicht (Login, Online-Multiplayer, Leaderboards, Freunde, AdMob-Werbung; Grundsatz in ADR-0023).
-- `docs/decisions/` — ein ADR je bewusster Design-/Architektur-Entscheidung (mit Index).
-- `docs/CHECKLISTE.md` — Pointer-Stub (abgelöst, hält Alt-Links am Leben).
+**Rollen** (`.claude/agents/`; Subagents sehen die Konversation nicht — Auftrag muss vollständig sein):
+- `builder` — baut ein **Paket** (ein oder mehrere zusammenhängende Roadmap-Punkte) inkl. Tests + knapper Doku auf eigenem Branch.
+- `reviewer` — ein unabhängiger Review-Durchgang pro Code-PR.
+- Kein separater Design-Schritt: UI folgt den bestehenden Compose-/Material-Mustern.
 
-**Grundprinzip:** Die CLI-Session (Haupt-Claude, Opus) agiert als **Orchestrator**: planen, Aufgaben schneiden, delegieren, bewerten, PRs öffnen, mergen. Produktionscode entsteht in Subagents.
+**Ablauf pro Paket:** Schneiden → `builder` → Orchestrator pusht + öffnet PR → `reviewer` → (max. **eine** Fix-Runde) → Squash-Merge → nächstes Paket.
+- **Pakete statt Einzelpunkte:** zusammenhängende Roadmap-Punkte in einen PR bündeln, solange er reviewbar bleibt.
+- **Merge-Schwelle:** nur **Critical** blockiert. Warnings werden in der Fix-Runde mitgenommen, wenn billig — sonst als Einzeiler ins BACKLOG. Suggestions ignorieren.
+- **Ohne Review direkt mergen:** reine Doku-PRs, Agent-/Tooling-Konfig (`.claude/`, `.gitignore`) und triviale Fixes ohne Verhaltensänderung (Orchestrator darf diese selbst schreiben). Änderungen an Dependencies, Manifest, Security Rules oder Room-Schema immer mit Review.
+- **Nach der Fix-Runde:** der `reviewer` prüft nur die Critical-Fixes nach; ist danach noch irgendein Critical offen → an Tom berichten (Circuit-Breaker).
+- **Parallelität:** mehrere `builder` nur in eigenen Git-Worktrees mit dateidisjunktem Scope; Hotspots (`strings.xml`, Room-Schema/DB-Version) seriell; Konflikte in `docs/*` beim Rebase nach dem Merge auflösen.
 
-**Rollen** (feste Agent-Definitionen unter `.claude/agents/`; Subagents teilen keinen Speicher — der Orchestrator reicht jeden nötigen Kontext explizit durch):
-- `builder` (Opus) — vereint Implementierung, Tests (Happy Path + Edge-Cases), Doku (CHANGELOG/ADR/BACKLOG/ROADMAP-Haken) und Review-Fixes in einem Durchgang auf einem eigenen Branch.
-- `designer` (Opus, read-only) — nur bei UI-Anteil: umsetzbare Design-Vorgabe für den `builder`.
-- `reviewer` (Fable, read-only) — reviewt jeden PR unabhängig (Vier-Augen-Prinzip).
-- Die früheren Einzelrollen `implementer`, `tester`, `dokumentar`, `fixer` sind im `builder` aufgegangen.
-
-**Ablauf pro Aufgabe:**
-1. **Schneiden.** Ziel, betroffene Pfade, Konventionen, Definition-of-Done.
-2. **Design (nur bei UI).** `designer` liefert die Vorgabe.
-3. **Bauen.** `builder` implementiert inkl. Tests und Doku, `./gradlew test` + `./gradlew lint` grün, atomare Commits.
-4. **PR.** Orchestrator pusht den Branch und öffnet den PR.
-5. **Review.** `reviewer` urteilt: approve **oder** konkrete Findings → `builder` behebt → erneutes Review.
-6. **Merge** durch den Orchestrator nach sauberem Review, dann direkt die nächste Aufgabe.
-
-**Parallelität:** Mehrere `builder` dürfen gleichzeitig laufen — jeder in einem **eigenen Git-Worktree** und auf eigenem Branch —, sofern der Orchestrator die Scopes **dateidisjunkt** schneidet, sodass sich die PRs beim Mergen nicht in die Quere kommen. Geteilte Hotspots (z.B. `strings.xml`, `docs/CHANGELOG.md`, `docs/ROADMAP.md`, Room-Schema/DB-Version) bekommt pro Runde nur eine Aufgabe, oder sie werden nach den Merges seriell nachgezogen. Merges erfolgen seriell; offene Branches werden danach auf `main` rebased. Wo es effizienter ist, darf der Orchestrator mehrere Agents per Workflow orchestrieren.
-
-**Regeln für den Orchestrator:**
-- **Roadmap ist Taktgeber.** Reihenfolge und Auswahl kommen aus `docs/ROADMAP.md`; unabhängige Aufgaben dürfen parallel laufen.
-- **Ein Builder-Auftrag = eine abgegrenzte Aufgabe = ein Branch = atomare Commits.**
-- **Trennung von Bauen und Review.** Ein Subagent reviewt nie seinen eigenen Code.
-- **Circuit-Breaker.** Wiederholen sich dieselben Review-Findings ohne Fortschritt (Richtwert: 3×), wird gestoppt und an Tom berichtet.
-- **An Tom berichten** bei Blockern (z.B. fehlende Konten/Konfiguration), offenen Produktentscheidungen oder ausgelöstem Circuit-Breaker — sonst weiterarbeiten.
+**Doku-Minimum** (Struktur siehe `docs/README.md`):
+- `docs/CHANGELOG.md`: **ein** kompakter Eintrag pro PR (2–5 Zeilen), keine ausführlichen Umsetzungsnotizen mehr.
+- ADR nur bei echter Architektur-/Produktentscheidung, kurz (Kontext, Entscheidung, Konsequenzen; ~20 Zeilen).
+- `docs/ROADMAP.md`: Punkte abhaken; `docs/BACKLOG.md`: Zurückgestelltes als Einzeiler.
 
 ## Produktprinzipien (immer einhalten)
 - **Offline-Kern garantiert:** Der Kern (Spielen, Profile, Konfiguration, Statistik) setzt niemals Netzwerk, Cloud oder Konto voraus und ist werbe- sowie trackingfrei.
@@ -72,16 +55,12 @@
 - **Konfigurierbarkeit:** Spielmodi/Regeln/Einstellungen sind anpassbar — Konfiguration ist ein Kernmerkmal, kein Nachgedanke.
 
 ## Git-Workflow
-- **Worktrees erlaubt:** Parallel laufende `builder` arbeiten je in einem eigenen Git-Worktree; nie zwei schreibende Agents im selben Arbeitsverzeichnis.
-- Pro Thema/Workflow ein Branch von aktuellem `main`: `feature/<thema>`, `fix/<thema>` oder `docs/<thema>`. Nie direkt auf `main` committen.
-- Atomare Commits im Conventional-Style (`feat:`, `fix:`, `docs:`, `chore:` …). Ein Commit = eine logische Änderung, keine Sammel-Commits.
-- **PR-getrieben:** Branch pushen und PR öffnen sind Aufgabe des Orchestrators. Der **Merge nach `main`** erfolgt durch den Orchestrator erst nach **sauberem Review-Durchlauf** — nie durch einen `builder` und nie direkt auf `main`.
-- **Subagent-Rückmeldung statt blindem STOP:** Nach Abschluss eines Workflows meldet der Subagent an den Orchestrator zurück (Commits, geänderte Dateien, Test-Status, Überraschungen / offene Fragen). Der Orchestrator macht weiter; an Tom wird bei Blockern oder ausgelöstem Circuit-Breaker berichtet.
-- Pre-existing Test-Failures gegen `main` verifizieren und nur dokumentieren — nicht eigenmächtig fixen.
+- Branch von aktuellem `main`: `feature/<thema>`, `fix/<thema>`, `docs/<thema>`. Nie direkt auf `main` committen.
+- Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`); wenige sinnvolle Commits reichen, gemergt wird per **Squash**.
+- Push, PR und Merge macht nur der Orchestrator.
+- Pre-existing Test-Failures gegen `main` verifizieren und nur melden.
 
 ## Konventionen
-- **Build/Test/Lint:** über den Gradle-Wrapper (`./gradlew …`), siehe Tabelle oben. Vor dem PR mindestens `./gradlew test` und `./gradlew lint` grün.
-- **Klein und abgegrenzt:** Eine Aufgabe = ein Branch = atomare Commits. Kein Scope-Creep, keine opportunistischen Refactors nebenbei.
-- **Tests gehören dazu:** Neuer Code bekommt vom `builder` Tests für Happy Path und Edge-Cases.
-- **Konsistenz vor Kreativität:** Bestehende Strukturen und Muster respektieren, nicht neu erfinden.
-- **Produktprinzipien** (siehe oben — Offline-Kern garantiert, Online strikt opt-in) sind bei jeder Änderung einzuhalten.
+- Vor dem PR: `./gradlew test lint` grün (ein Aufruf).
+- Tests für Happy Path + die relevanten Edge-Cases — gezielt, nicht erschöpfend.
+- Kein Scope-Creep, keine Refactors nebenbei; bestehende Muster vor neuen.

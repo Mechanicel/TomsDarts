@@ -58,7 +58,7 @@ mehrere Dateien und ADRs verstreut. Außerdem zeigte Review #55: Drei Darts auf 
    1. **Text-Schlüssel:** Konstante in `delight/DelightTextKeys.kt` anlegen und in
       `DelightTextKeys.ALL` eintragen.
    2. **Strings:** `delight_<thema>_title` (und optional `_subtitle`) in
-      `res/values/strings.xml`; Texte kommen vom `designer` ([ADR-0039](0039-delight-overlay.md)).
+      `res/values/strings.xml`; Texte schreibt der `builder` nach bestehendem Muster ([ADR-0039](0039-delight-overlay.md)).
    3. **UI-Mapping:** Zweig in `ui/delight/DelightTexts.kt` (`delightTextResOrNull`).
    4. **Trigger:** In `ProductDelightTriggers` eine ID-Konstante, eine pure Bedingung
       (`fun isXyz(visit: DelightVisit): Boolean`, nur auf `DelightVisit`-Feldern), eine

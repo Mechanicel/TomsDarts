@@ -2274,3 +2274,8 @@ Hardening-Tests, `GameModeInfrastructureTest`, `Shanghai`-/`CountUpViewModelTurn
 sonst hielte z.B. die Ton dort unbemerkt die Kontrollpause. Die Annahme „Madhouse und Ton
 schließen sich aus" stimmt nicht (T20/T20/D1 = 122); Madhouse gewinnt per Priorität. Der
 Flake-Eintrag im BACKLOG ist um die Beobachtung aus PR #55 ergänzt.
+
+### 2026-12-07 — Schlanker Workflow (ADR-0043)
+Arbeitsmodell in `CLAUDE.md` gekürzt: Pakete statt Einzelpunkte, kein Designer-Agent,
+ein Review-Durchgang (nur Critical blockiert), Doku-Minimum, Squash-Merge. `builder`/`reviewer`
+gestrafft, `designer` entfernt.

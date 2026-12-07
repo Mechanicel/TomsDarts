@@ -1,13 +1,12 @@
 # TomsDarts — Roadmap (Bau-Checkliste)
 
 > Diese Datei ist der **Taktgeber** für den Bau von TomsDarts. Der Orchestrator
-> arbeitet sie von oben nach unten ab und zieht so viele Aufgaben wie möglich am
-> Stück durch — unabhängige, dateidisjunkte Aufgaben auch parallel (siehe
+> arbeitet sie von oben nach unten ab und baut sie in Paketen — unabhängige, dateidisjunkte Aufgaben auch parallel (siehe
 > Arbeitsmodell in `../CLAUDE.md`).
 >
-> **Atomaritäts-Konvention:** Ein Task = eine PR-große, unabhängig mergebare
-> Änderung. Je Zeile **max. ein Einzeiler + ein Link** — keine mehrzeilige Prosa.
-> Ausführliche Umsetzungsnotizen stehen im [CHANGELOG](CHANGELOG.md), bewusste
+> **Konvention:** Ein Punkt = ein Einzeiler; zusammenhängende Punkte dürfen
+> als ein Paket/PR gebaut werden ([ADR-0043](decisions/0043-schlanker-workflow.md)). Je Zeile **max. ein Einzeiler + ein Link** — keine mehrzeilige Prosa.
+> Kompakte Änderungseinträge stehen im [CHANGELOG](CHANGELOG.md), bewusste
 > Entscheidungen in den [ADRs](decisions/README.md), zurückgestellte Ideen im
 > [BACKLOG](BACKLOG.md).
 
