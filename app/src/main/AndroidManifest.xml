@@ -24,6 +24,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!--
+            Optionale Online-Schicht (ADR-0023/0044): Firebase NICHT automatisch beim
+            App-Start initialisieren. FirebaseApp wird erst nach aktivem Login lazy im
+            FirebaseAuthGateway aufgebaut; reine Offline-Nutzer beruehren Firebase nie.
+        -->
+        <provider
+            android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider"
+            tools:node="remove" />
     </application>
 
 </manifest>
