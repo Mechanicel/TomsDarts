@@ -12,9 +12,11 @@ import com.mechanicel.tomsdarts.data.repository.PlayerRepository
 import com.mechanicel.tomsdarts.online.AccountRepository
 import com.mechanicel.tomsdarts.online.GoogleIdTokenResult
 import com.mechanicel.tomsdarts.online.GoogleIdTokenSource
+import com.mechanicel.tomsdarts.online.LeaderboardRepository
 import com.mechanicel.tomsdarts.online.LocalAccount
 import com.mechanicel.tomsdarts.online.OnlineError
 import com.mechanicel.tomsdarts.online.OnlineException
+import com.mechanicel.tomsdarts.online.UploadResult
 import com.mechanicel.tomsdarts.online.resolveDisplayName
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +41,7 @@ class AccountViewModel(
     private val accountRepository: AccountRepository,
     playerRepository: PlayerRepository,
     private val tokenSource: GoogleIdTokenSource,
+    private val leaderboardRepository: LeaderboardRepository,
 ) : ViewModel() {
 
     private val busy = MutableStateFlow(false)
@@ -150,6 +153,39 @@ class AccountViewModel(
         }
     }
 
+    /**
+     * Schaltet „Statistik teilen" um (ADR-0046): an = merken + hochladen,
+     * aus = Leaderboard-Eintrag loeschen, dann lokal aus. Offline beim
+     * Einschalten bleibt der Schalter an (Upload folgt beim naechsten Trigger);
+     * scheitert das Loeschen, bleibt er an.
+     */
+    fun setShareStats(enabled: Boolean) {
+        if (!busy.compareAndSet(expect = false, update = true)) return
+        viewModelScope.launch {
+            try {
+                if (enabled) {
+                    try {
+                        val result = leaderboardRepository.setShareStats(true)
+                        if (result == UploadResult.UPLOADED) _message.value = AccountMessage.SHARE_UPLOADED
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (error: Exception) {
+                        _message.value =
+                            if ((error as? OnlineException)?.error == OnlineError.NETWORK) {
+                                AccountMessage.SHARE_PENDING
+                            } else {
+                                AccountMessage.SHARE_FAILED
+                            }
+                    }
+                } else {
+                    runAction(AccountMessage.UNSHARE_FAILED) { leaderboardRepository.setShareStats(false) }
+                }
+            } finally {
+                busy.value = false
+            }
+        }
+    }
+
     /** Quittiert die angezeigte Meldung. */
     fun onMessageShown() {
         _message.value = null
@@ -189,6 +225,7 @@ class AccountViewModel(
                     accountRepository = app.container.accountRepository,
                     playerRepository = app.container.playerRepository,
                     tokenSource = app.container.googleIdTokenSource,
+                    leaderboardRepository = app.container.leaderboardRepository,
                 )
             }
         }
@@ -210,5 +247,6 @@ internal fun toUiState(
         linkedPlayerId = account.linkedPlayerId.takeIf { displayName != null },
         displayName = displayName,
         busy = busy,
+        shareStats = account.shareStats,
     )
 }

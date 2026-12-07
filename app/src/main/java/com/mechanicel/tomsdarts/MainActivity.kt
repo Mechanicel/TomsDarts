@@ -16,6 +16,7 @@ import com.mechanicel.tomsdarts.game.GameModeCatalog
 import com.mechanicel.tomsdarts.ui.account.AccountScreen
 import com.mechanicel.tomsdarts.ui.friends.FriendsScreen
 import com.mechanicel.tomsdarts.ui.game.GameScreen
+import com.mechanicel.tomsdarts.ui.leaderboard.LeaderboardScreen
 import com.mechanicel.tomsdarts.ui.profile.ProfileScreen
 import com.mechanicel.tomsdarts.ui.settings.SettingsScreen
 import com.mechanicel.tomsdarts.ui.setup.DEFAULT_DOUBLE_OUT
@@ -36,6 +37,7 @@ private const val SCREEN_MATCH_STATS = "match_stats"
 private const val SCREEN_SETTINGS = "settings"
 private const val SCREEN_ACCOUNT = "account"
 private const val SCREEN_FRIENDS = "friends"
+private const val SCREEN_LEADERBOARD = "leaderboard"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -132,9 +134,14 @@ class MainActivity : ComponentActivity() {
                     SCREEN_ACCOUNT -> AccountScreen(
                         onBack = { screen = SCREEN_SETTINGS },
                         onOpenFriends = { screen = SCREEN_FRIENDS },
+                        onOpenLeaderboard = { screen = SCREEN_LEADERBOARD },
                     )
                     // Freunde (ADR-0045), nur angemeldet ueber den Konto-Screen.
                     SCREEN_FRIENDS -> FriendsScreen(
+                        onBack = { screen = SCREEN_ACCOUNT },
+                    )
+                    // Bestenliste (ADR-0046), nur angemeldet ueber den Konto-Screen.
+                    SCREEN_LEADERBOARD -> LeaderboardScreen(
                         onBack = { screen = SCREEN_ACCOUNT },
                     )
                     else -> ProfileScreen(
