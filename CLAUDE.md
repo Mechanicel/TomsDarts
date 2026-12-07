@@ -38,9 +38,9 @@
 **Ablauf pro Paket:** Schneiden → `builder` → Orchestrator pusht + öffnet PR → `reviewer` → (max. **eine** Fix-Runde) → Squash-Merge → nächstes Paket.
 - **Pakete statt Einzelpunkte:** zusammenhängende Roadmap-Punkte in einen PR bündeln, solange er reviewbar bleibt.
 - **Merge-Schwelle:** nur **Critical** blockiert. Warnings werden in der Fix-Runde mitgenommen, wenn billig — sonst als Einzeiler ins BACKLOG. Suggestions ignorieren.
-- **Ohne Review direkt mergen:** reine Doku-/Konfig-PRs und triviale Fixes (Orchestrator darf diese selbst schreiben).
-- **Circuit-Breaker:** taucht nach der Fix-Runde dasselbe Critical erneut auf → an Tom berichten.
-- **Parallelität:** mehrere `builder` nur in eigenen Git-Worktrees mit dateidisjunktem Scope; Hotspots (`strings.xml`, `docs/*`, Room-Schema/DB-Version) seriell.
+- **Ohne Review direkt mergen:** reine Doku-PRs, Agent-/Tooling-Konfig (`.claude/`, `.gitignore`) und triviale Fixes ohne Verhaltensänderung (Orchestrator darf diese selbst schreiben). Änderungen an Dependencies, Manifest, Security Rules oder Room-Schema immer mit Review.
+- **Nach der Fix-Runde:** der `reviewer` prüft nur die Critical-Fixes nach; ist danach noch irgendein Critical offen → an Tom berichten (Circuit-Breaker).
+- **Parallelität:** mehrere `builder` nur in eigenen Git-Worktrees mit dateidisjunktem Scope; Hotspots (`strings.xml`, Room-Schema/DB-Version) seriell; Konflikte in `docs/*` beim Rebase nach dem Merge auflösen.
 
 **Doku-Minimum** (Struktur siehe `docs/README.md`):
 - `docs/CHANGELOG.md`: **ein** kompakter Eintrag pro PR (2–5 Zeilen), keine ausführlichen Umsetzungsnotizen mehr.

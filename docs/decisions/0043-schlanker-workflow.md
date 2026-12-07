@@ -12,8 +12,10 @@ aber langsam: Phase 6 brauchte fünf PRs mit mehreren Review-Runden; der CHANGEL
 - **Pakete:** zusammenhängende Roadmap-Punkte werden in einem Builder-Auftrag/PR gebündelt.
 - **Kein Designer-Agent mehr:** UI folgt den bestehenden Compose-/Material-Mustern.
 - **Ein Review-Durchgang, max. eine Fix-Runde:** nur Critical blockiert; billige Warnings
-  werden mitgenommen, der Rest wandert als Einzeiler ins BACKLOG.
-- **Direkt-Merge ohne Review** für reine Doku-/Konfig-PRs und triviale Fixes.
+  werden mitgenommen, der Rest wandert als Einzeiler ins BACKLOG. Nach der Fix-Runde prüft der
+  Reviewer nur die Critical-Fixes nach; bleibt ein Critical offen, wird an Tom berichtet.
+- **Direkt-Merge ohne Review** für reine Doku-PRs, Agent-/Tooling-Konfig und triviale Fixes ohne
+  Verhaltensänderung. Dependencies, Manifest, Security Rules und Room-Schema immer mit Review.
 - **Doku-Minimum:** ein kompakter CHANGELOG-Eintrag pro PR; ADRs nur bei echten Architektur-
   oder Produktentscheidungen, kurz gehalten.
 - **Squash-Merge**, wenige sinnvolle Commits statt strikt atomarer.
