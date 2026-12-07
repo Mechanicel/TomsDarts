@@ -30,6 +30,7 @@ import com.mechanicel.tomsdarts.game.X01Mode
 import com.mechanicel.tomsdarts.game.engine.LegEngineSnapshot
 import com.mechanicel.tomsdarts.game.engine.MatchEngine
 import com.mechanicel.tomsdarts.game.engine.MatchSnapshot
+import com.mechanicel.tomsdarts.online.MatchFinishedListener
 import com.mechanicel.tomsdarts.ui.input.DartInputState
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
@@ -71,6 +72,9 @@ import kotlin.random.Random
  * @param delightRegistry Delight-Trigger, gegen die jede abgeschlossene Aufnahme
  *   ausgewertet wird (ADR-0038); Default ist die Produkt-Registry, Tests
  *   injizieren eigene Trigger.
+ * @param matchFinishedListener Wird nach dem vollstaendigen Persistieren eines
+ *   Match-Siegs aufgerufen (ADR-0046: stiller Leaderboard-Upload); darf das
+ *   Spiel nie blockieren. Default: kein Hook.
  */
 class GameViewModel<S : Any>(
     private val matchRepository: MatchRepository,
@@ -80,6 +84,7 @@ class GameViewModel<S : Any>(
     private val mode: GameMode<S>,
     private val uiAdapter: ModeUiAdapter<S>,
     private val delightRegistry: DelightRegistry = DelightRegistry.DEFAULT,
+    private val matchFinishedListener: MatchFinishedListener = MatchFinishedListener.NONE,
 ) : ViewModel() {
 
     private lateinit var matchEngine: MatchEngine<S>
@@ -667,6 +672,7 @@ class GameViewModel<S : Any>(
                 // Nur falls der Sieg-Zustand noch steht (nicht zwischenzeitlich verlassen).
                 val persistedId = match?.id
                 _uiState.update { if (it is GameUiState.MatchWon) it.copy(matchId = persistedId) else it }
+                notifyMatchFinished()
             }
             return
         }
@@ -915,6 +921,15 @@ class GameViewModel<S : Any>(
         return deferred
     }
 
+    /** Meldet das fertig persistierte Match an den Hook; Fehler bleiben folgenlos. */
+    private fun notifyMatchFinished() {
+        try {
+            matchFinishedListener.onMatchFinished()
+        } catch (error: Exception) {
+            // Der Hook ist best effort (ADR-0046) - das Offline-Spiel geht immer vor.
+        }
+    }
+
     /** Schliesst das aktuelle Leg mit dem Gewinner ab (kein REPLACE -> kein CASCADE). */
     private suspend fun finishLeg(winnerId: Long) {
         val now = System.currentTimeMillis()
@@ -1001,6 +1016,8 @@ class GameViewModel<S : Any>(
                         config = config,
                         mode = X01Mode(),
                         uiAdapter = X01UiAdapter(),
+                        // Nur X01 fliesst ins Leaderboard (ADR-0046).
+                        matchFinishedListener = app.container.matchFinishedListener,
                     )
                     GameModeCatalog.CRICKET -> GameViewModel(
                         matchRepository = app.container.matchRepository,

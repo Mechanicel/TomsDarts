@@ -49,6 +49,7 @@ class AccountLocalStore(
                     uid = uid,
                     email = prefs[Keys.EMAIL],
                     linkedPlayerId = prefs[Keys.LINKED_PLAYER_ID],
+                    shareStats = prefs[Keys.SHARE_STATS_UID] == uid,
                 )
             }
         }
@@ -73,9 +74,30 @@ class AccountLocalStore(
         }
     }
 
-    /** Entfernt Konto und Verknuepfung (Logout / Konto geloescht). */
-    suspend fun clear() {
-        dataStore.edit { prefs -> prefs.clear() }
+    /**
+     * Schaltet „Statistik teilen" (ADR-0046) fuer das angemeldete Konto ein bzw.
+     * aus; ohne Konto No-op. Gespeichert wird die UID, fuer die geteilt wird.
+     */
+    suspend fun setShareStats(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            val uid = prefs[Keys.UID] ?: return@edit
+            if (enabled) prefs[Keys.SHARE_STATS_UID] = uid else prefs.remove(Keys.SHARE_STATS_UID)
+        }
+    }
+
+    /**
+     * Entfernt Konto und Verknuepfung (Logout / Konto geloescht).
+     *
+     * @param keepShareStats `true` (Logout): „Statistik teilen" bleibt fuer diese
+     *   UID gemerkt - der Cloud-Eintrag besteht ja weiter und nach erneutem Login
+     *   mit demselben Konto stimmt der Schalter wieder (ADR-0046).
+     */
+    suspend fun clear(keepShareStats: Boolean = false) {
+        dataStore.edit { prefs ->
+            val shareUid = prefs[Keys.SHARE_STATS_UID]
+            prefs.clear()
+            if (keepShareStats && shareUid != null) prefs[Keys.SHARE_STATS_UID] = shareUid
+        }
     }
 
     /** Schluessel der gespeicherten Werte - NIE umbenennen (stehen so auf den Geraeten). */
@@ -83,5 +105,6 @@ class AccountLocalStore(
         val UID = stringPreferencesKey("account_uid")
         val EMAIL = stringPreferencesKey("account_email")
         val LINKED_PLAYER_ID = longPreferencesKey("linked_player_id")
+        val SHARE_STATS_UID = stringPreferencesKey("share_stats_uid")
     }
 }

@@ -20,11 +20,13 @@ data class AccountUser(
  * @param email E-Mail des Kontos (nur Anzeige).
  * @param linkedPlayerId ID des lokalen Spielers, der als „mein Profil" mit dem
  *   Konto verknuepft ist; `null` = noch keiner gewaehlt.
+ * @param shareStats „Statistik teilen" ist fuer dieses Konto an (ADR-0046).
  */
 data class LocalAccount(
     val uid: String,
     val email: String?,
     val linkedPlayerId: Long? = null,
+    val shareStats: Boolean = false,
 )
 
 /** Fachliche Fehlerart der Online-Schicht (SDK-unabhaengig, fuer UI-Meldungen). */

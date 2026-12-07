@@ -10,6 +10,8 @@ rules_version = '2';
 //   friendCodes/{code}     Reservierung: uid
 //   friendRequests/{from_to}  from, to, createdAt
 //   friendships/{uidA_uidB}   members [uidA, uidB] (sortiert), createdAt
+//   leaderboard/{uid}      selbst gemeldete X01-Kennzahlen (ADR-0046): displayName,
+//                          x01ThreeDartAverage, x01Legs, checkoutRate, first9Average, updatedAt
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -131,6 +133,33 @@ service cloud.firestore {
         && !existsAfter(/databases/$(database)/documents/friendRequests/$(otherMember(request.resource.data.members) + '_' + request.auth.uid));
       // Beide Seiten duerfen die Freundschaft beenden.
       allow delete: if signedIn() && request.auth.uid in resource.data.members;
+    }
+
+    // ---- Leaderboard (ADR-0046) ---------------------------------------------
+    // Werte sind selbst gemeldet; die Regeln pruefen nur Typen und Wertebereiche.
+
+    function validAverage(value) {
+      return value is number && value >= 0 && value <= 180;
+    }
+
+    function validLeaderboard(data) {
+      return data.keys().hasOnly(['displayName', 'x01ThreeDartAverage', 'x01Legs',
+          'checkoutRate', 'first9Average', 'updatedAt'])
+        && data.keys().hasAll(['displayName', 'x01ThreeDartAverage', 'x01Legs', 'updatedAt'])
+        && validName(data.displayName)
+        && validAverage(data.x01ThreeDartAverage)
+        && data.x01Legs is int && data.x01Legs >= 0
+        && (!('checkoutRate' in data) || data.checkoutRate == null
+          || (data.checkoutRate is number && data.checkoutRate >= 0 && data.checkoutRate <= 1))
+        && (!('first9Average' in data) || data.first9Average == null || validAverage(data.first9Average))
+        && data.updatedAt == request.time;
+    }
+
+    match /leaderboard/{uid} {
+      // Angemeldete Nutzer duerfen lesen und abfragen (Top-Liste, Freunde per ID).
+      allow get, list: if signedIn();
+      allow delete: if isUser(uid);
+      allow create, update: if isUser(uid) && validLeaderboard(request.resource.data);
     }
 
     function otherMember(members) {
