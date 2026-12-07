@@ -401,6 +401,15 @@
     <string name="account_section_online">Online</string>
     <string name="account_friends">Freunde</string>
     <string name="account_friends_summary">Freundescode teilen, Anfragen verwalten</string>
+    <string name="account_leaderboard">Bestenliste</string>
+    <string name="account_leaderboard_summary">X01-Average im Vergleich – alle oder nur Freunde</string>
+    <string name="account_share_stats">Statistik teilen</string>
+    <string name="account_share_stats_summary">Lädt deinen X01-Average, die Anzahl Legs und die Checkout-Quote in die Bestenliste. Ausschalten entfernt deinen Eintrag.</string>
+    <string name="account_share_stats_needs_profile">Wähle zuerst unten „Mein Profil“, um deine Statistik zu teilen.</string>
+    <string name="account_msg_share_uploaded">Statistik geteilt.</string>
+    <string name="account_msg_share_pending">Keine Verbindung – deine Statistik wird beim nächsten Mal hochgeladen.</string>
+    <string name="account_msg_share_failed">Statistik konnte nicht hochgeladen werden. Sie wird später erneut versucht.</string>
+    <string name="account_msg_unshare_failed">Eintrag konnte nicht entfernt werden. Teilen bleibt an.</string>
 
     <!-- Freunde (Phase 7, ADR-0045) -->
     <string name="friends_title">Freunde</string>
@@ -450,4 +459,36 @@
     <string name="friends_msg_removed">Freund entfernt.</string>
     <string name="friends_msg_network">Keine Verbindung. Bitte später erneut versuchen.</string>
     <string name="friends_msg_failed">Das hat nicht geklappt. Bitte erneut versuchen.</string>
+
+    <!-- Bestenliste (Phase 7, ADR-0046) -->
+    <string name="leaderboard_title">Bestenliste</string>
+    <string name="leaderboard_refresh">Aktualisieren</string>
+    <string name="leaderboard_busy_cd">Wird geladen</string>
+    <string name="leaderboard_tab_all">Alle</string>
+    <string name="leaderboard_tab_friends">Freunde</string>
+    <string name="leaderboard_signed_out">Melde dich im Konto-Bereich mit Google an, um die Bestenliste zu sehen.</string>
+    <string name="leaderboard_to_account">Zum Konto</string>
+    <string name="leaderboard_error_offline">Keine Verbindung. Die Bestenliste braucht eine Internetverbindung – alles andere funktioniert weiterhin offline.</string>
+    <string name="leaderboard_error_generic">Die Bestenliste konnte nicht geladen werden.</string>
+    <string name="leaderboard_retry">Erneut versuchen</string>
+    <string name="leaderboard_share_off">„Statistik teilen“ ist aus. Du siehst die Bestenliste, erscheinst aber selbst nicht darin.</string>
+    <string name="leaderboard_enable_sharing">Statistik teilen</string>
+    <string name="leaderboard_rule">Gewertet nach 3-Dart-Average in X01, ab %d beendeten Legs. Die Werte melden die Spieler selbst.</string>
+    <string name="leaderboard_empty_all">Noch niemand in der Bestenliste.</string>
+    <string name="leaderboard_empty_friends">Noch keine Einträge von dir oder deinen Freunden.</string>
+    <string name="leaderboard_unranked">Noch nicht gewertet (unter %d Legs)</string>
+    <string name="leaderboard_col_rank">Platz</string>
+    <string name="leaderboard_col_name">Name</string>
+    <string name="leaderboard_col_average">Ø 3 Darts</string>
+    <string name="leaderboard_col_legs">Legs</string>
+    <string name="leaderboard_col_checkout">Checkout</string>
+    <string name="leaderboard_self">%s (du)</string>
+    <string name="leaderboard_row_cd">Platz %1$d, %2$s, Average %3$s, %4$s Legs, Checkout %5$s</string>
+    <string name="leaderboard_row_unranked_cd">Nicht gewertet, %1$s, Average %2$s, %3$s Legs, Checkout %4$s</string>
+    <string name="leaderboard_msg_shared">Statistik geteilt.</string>
+    <string name="leaderboard_msg_share_pending">Keine Verbindung – deine Statistik wird beim nächsten Mal hochgeladen.</string>
+    <string name="leaderboard_msg_share_failed">Statistik konnte nicht hochgeladen werden.</string>
+    <string name="leaderboard_msg_needs_profile">Wähle im Konto-Bereich zuerst „Mein Profil“.</string>
+    <string name="leaderboard_msg_network">Keine Verbindung. Bitte später erneut versuchen.</string>
+    <string name="leaderboard_msg_failed">Das hat nicht geklappt. Bitte erneut versuchen.</string>
 </resources>

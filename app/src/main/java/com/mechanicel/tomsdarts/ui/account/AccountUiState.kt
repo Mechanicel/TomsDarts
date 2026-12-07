@@ -24,6 +24,7 @@ sealed interface AccountUiState {
      *   oder der gewaehlte nicht mehr existiert.
      * @param displayName Globaler Anzeigename (= Name des verknuepften Spielers).
      * @param busy Abmelden/Loeschen laeuft (Aktionen gesperrt).
+     * @param shareStats „Statistik teilen" ist an (ADR-0046).
      */
     data class SignedIn(
         val email: String?,
@@ -31,6 +32,7 @@ sealed interface AccountUiState {
         val linkedPlayerId: Long?,
         val displayName: String?,
         val busy: Boolean = false,
+        val shareStats: Boolean = false,
     ) : AccountUiState
 }
 
@@ -43,4 +45,16 @@ enum class AccountMessage {
     DELETE_FAILED,
     ACCOUNT_DELETED,
     LINK_FAILED,
+
+    /** Statistik geteilt (hochgeladen). */
+    SHARE_UPLOADED,
+
+    /** Teilen ist an, Upload aber offline gescheitert - folgt beim naechsten Mal. */
+    SHARE_PENDING,
+
+    /** Upload aus sonstigem Grund gescheitert (Teilen bleibt an). */
+    SHARE_FAILED,
+
+    /** Eintrag konnte nicht entfernt werden (Teilen bleibt an). */
+    UNSHARE_FAILED,
 }

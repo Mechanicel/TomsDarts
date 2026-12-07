@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -27,6 +28,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -65,6 +67,8 @@ import com.mechanicel.tomsdarts.ui.theme.TomsDartsTheme
  * @param onLinkPlayer Lokalen Spieler als „mein Profil" gewaehlt.
  * @param onMessageShown Meldung wurde angezeigt.
  * @param onOpenFriends Freunde-Screen oeffnen (nur angemeldet sichtbar, ADR-0045).
+ * @param onShareStatsChange Schalter „Statistik teilen" umgelegt (ADR-0046).
+ * @param onOpenLeaderboard Leaderboard oeffnen (nur angemeldet sichtbar, ADR-0046).
  */
 data class AccountScreenCallbacks(
     val onBack: () -> Unit = {},
@@ -74,6 +78,8 @@ data class AccountScreenCallbacks(
     val onLinkPlayer: (Long) -> Unit = {},
     val onMessageShown: () -> Unit = {},
     val onOpenFriends: () -> Unit = {},
+    val onShareStatsChange: (Boolean) -> Unit = {},
+    val onOpenLeaderboard: () -> Unit = {},
 )
 
 /**
@@ -84,11 +90,13 @@ data class AccountScreenCallbacks(
  *
  * @param onBack Navigation zurueck zu den Einstellungen.
  * @param onOpenFriends Navigation zum Freunde-Screen (nur angemeldet angeboten).
+ * @param onOpenLeaderboard Navigation zum Leaderboard (nur angemeldet angeboten).
  */
 @Composable
 fun AccountScreen(
     onBack: () -> Unit,
     onOpenFriends: () -> Unit = {},
+    onOpenLeaderboard: () -> Unit = {},
     viewModel: AccountViewModel = viewModel(factory = AccountViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -106,6 +114,8 @@ fun AccountScreen(
             onLinkPlayer = viewModel::linkPlayer,
             onMessageShown = viewModel::onMessageShown,
             onOpenFriends = onOpenFriends,
+            onShareStatsChange = viewModel::setShareStats,
+            onOpenLeaderboard = onOpenLeaderboard,
         ),
     )
 }
@@ -263,6 +273,42 @@ private fun SignedInContent(
                 ),
             )
         }
+        item(key = "leaderboard") {
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.account_leaderboard)) },
+                supportingContent = { Text(stringResource(R.string.account_leaderboard_summary)) },
+                modifier = Modifier.clickable(
+                    enabled = !state.busy,
+                    role = Role.Button,
+                    onClick = callbacks.onOpenLeaderboard,
+                ),
+            )
+        }
+        item(key = "share-stats") {
+            // Ohne Profil laesst sich Teilen nur ausschalten, nicht einschalten.
+            val enabled = !state.busy && (state.shareStats || state.displayName != null)
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.account_share_stats)) },
+                supportingContent = {
+                    Text(
+                        stringResource(
+                            if (state.displayName == null && !state.shareStats) {
+                                R.string.account_share_stats_needs_profile
+                            } else {
+                                R.string.account_share_stats_summary
+                            },
+                        ),
+                    )
+                },
+                trailingContent = { Switch(checked = state.shareStats, onCheckedChange = null, enabled = enabled) },
+                modifier = Modifier.toggleable(
+                    value = state.shareStats,
+                    enabled = enabled,
+                    role = Role.Switch,
+                    onValueChange = callbacks.onShareStatsChange,
+                ),
+            )
+        }
         item(key = "section-profile") {
             SectionHeader(stringResource(R.string.account_section_profile))
         }
@@ -359,6 +405,10 @@ internal fun AccountMessage.textRes(): Int = when (this) {
     AccountMessage.DELETE_FAILED -> R.string.account_msg_delete_failed
     AccountMessage.ACCOUNT_DELETED -> R.string.account_msg_deleted
     AccountMessage.LINK_FAILED -> R.string.account_msg_link_failed
+    AccountMessage.SHARE_UPLOADED -> R.string.account_msg_share_uploaded
+    AccountMessage.SHARE_PENDING -> R.string.account_msg_share_pending
+    AccountMessage.SHARE_FAILED -> R.string.account_msg_share_failed
+    AccountMessage.UNSHARE_FAILED -> R.string.account_msg_unshare_failed
 }
 
 // --- Previews ---
@@ -402,6 +452,7 @@ private fun AccountSignedInPreview() {
                 players = previewPlayers,
                 linkedPlayerId = 1,
                 displayName = "Tom",
+                shareStats = true,
             ),
             message = null,
             callbacks = AccountScreenCallbacks(),

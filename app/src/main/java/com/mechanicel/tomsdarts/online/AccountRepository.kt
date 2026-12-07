@@ -36,13 +36,17 @@ class AccountRepository(
      */
     suspend fun verifySession() {
         val local = localStore.account.first() ?: return
-        if (authGateway.currentUser()?.uid != local.uid) localStore.clear()
+        if (authGateway.currentUser()?.uid != local.uid) localStore.clear(keepShareStats = true)
     }
 
-    /** Meldet ab: Firebase-Sitzung beenden, lokales Konto + Verknuepfung entfernen. */
+    /**
+     * Meldet ab: Firebase-Sitzung beenden, lokales Konto + Verknuepfung entfernen.
+     * „Statistik teilen" bleibt fuer die UID gemerkt (rein lokal, kein Netz;
+     * der Leaderboard-Eintrag bleibt bestehen, ADR-0046).
+     */
     suspend fun signOut() {
         authGateway.signOut()
-        localStore.clear()
+        localStore.clear(keepShareStats = true)
     }
 
     /**

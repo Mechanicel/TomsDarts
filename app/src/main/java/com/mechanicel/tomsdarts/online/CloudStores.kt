@@ -84,18 +84,26 @@ interface FriendsStore {
 }
 
 /**
- * Echter [CloudDataCleaner] (ADR-0045): erst Freundschaften/Anfragen, dann die
+ * Echter [CloudDataCleaner] (ADR-0045/0046): erst der oeffentliche
+ * Leaderboard-Eintrag, dann Freundschaften/Anfragen, zuletzt die
  * Nutzer-Dokumente - so bleiben bei einem Abbruch keine verwaisten
  * Freundschaften auf ein bereits geloeschtes Profil zurueck.
  */
 class CloudAccountCleaner(
     private val profileStore: CloudProfileStore,
     private val friendsStore: FriendsStore,
+    private val leaderboardCleaner: LeaderboardEntryCleaner? = null,
 ) : CloudDataCleaner {
     override suspend fun deleteCloudData(uid: String) {
+        leaderboardCleaner?.deleteEntryForAccountDeletion(uid)
         friendsStore.deleteAllFor(uid)
         profileStore.deleteProfile(uid)
     }
+}
+
+/** Loescht den Leaderboard-Eintrag beim Konto loeschen (ADR-0046). */
+fun interface LeaderboardEntryCleaner {
+    suspend fun deleteEntryForAccountDeletion(uid: String)
 }
 
 /** Freundescodes: 8 Zeichen aus einem eindeutigen Alphabet (ohne 0/O, 1/I/L). */

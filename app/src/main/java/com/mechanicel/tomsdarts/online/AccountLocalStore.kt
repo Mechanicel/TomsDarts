@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -49,6 +50,7 @@ class AccountLocalStore(
                     uid = uid,
                     email = prefs[Keys.EMAIL],
                     linkedPlayerId = prefs[Keys.LINKED_PLAYER_ID],
+                    shareStats = uid in prefs[Keys.SHARE_STATS_UIDS].orEmpty(),
                 )
             }
         }
@@ -73,9 +75,36 @@ class AccountLocalStore(
         }
     }
 
-    /** Entfernt Konto und Verknuepfung (Logout / Konto geloescht). */
-    suspend fun clear() {
-        dataStore.edit { prefs -> prefs.clear() }
+    /**
+     * Schaltet „Statistik teilen" (ADR-0046) fuer das angemeldete Konto ein bzw.
+     * aus; ohne Konto No-op. Gespeichert wird je UID (Menge), damit der Schalter
+     * eines anderen Kontos auf demselben Geraet erhalten bleibt.
+     */
+    suspend fun setShareStats(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            val uid = prefs[Keys.UID] ?: return@edit
+            val uids = prefs[Keys.SHARE_STATS_UIDS].orEmpty()
+            prefs[Keys.SHARE_STATS_UIDS] = if (enabled) uids + uid else uids - uid
+        }
+    }
+
+    /**
+     * Entfernt Konto und Verknuepfung (Logout / Konto geloescht).
+     *
+     * @param keepShareStats `true` (Logout): „Statistik teilen" bleibt fuer diese
+     *   UID gemerkt - der Cloud-Eintrag besteht ja weiter und nach erneutem Login
+     *   mit demselben Konto stimmt der Schalter wieder (ADR-0046). `false` (Konto
+     *   geloescht): nur die UID dieses Kontos wird vergessen; andere Konten behalten
+     *   ihren Schalter.
+     */
+    suspend fun clear(keepShareStats: Boolean = false) {
+        dataStore.edit { prefs ->
+            val uid = prefs[Keys.UID]
+            val shareUids = prefs[Keys.SHARE_STATS_UIDS].orEmpty()
+                .let { if (keepShareStats || uid == null) it else it - uid }
+            prefs.clear()
+            if (shareUids.isNotEmpty()) prefs[Keys.SHARE_STATS_UIDS] = shareUids
+        }
     }
 
     /** Schluessel der gespeicherten Werte - NIE umbenennen (stehen so auf den Geraeten). */
@@ -83,5 +112,6 @@ class AccountLocalStore(
         val UID = stringPreferencesKey("account_uid")
         val EMAIL = stringPreferencesKey("account_email")
         val LINKED_PLAYER_ID = longPreferencesKey("linked_player_id")
+        val SHARE_STATS_UIDS = stringSetPreferencesKey("share_stats_uids")
     }
 }

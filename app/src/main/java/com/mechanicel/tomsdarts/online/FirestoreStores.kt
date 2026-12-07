@@ -2,8 +2,10 @@ package com.mechanicel.tomsdarts.online
 
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.Source
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
@@ -25,6 +27,7 @@ private const val PROFILES = "profiles"
 private const val FRIEND_CODES = "friendCodes"
 private const val FRIENDSHIPS = "friendships"
 private const val FRIEND_REQUESTS = "friendRequests"
+private const val LEADERBOARD = "leaderboard"
 
 private const val FIELD_DISPLAY_NAME = "displayName"
 private const val FIELD_FRIEND_CODE = "friendCode"
@@ -263,3 +266,68 @@ class FirestoreFriendsStore(private val firebase: LazyFirebase) : FriendsStore {
 
 /** Firestore erlaubt hoechstens 500 Schreibzugriffe je Transaktion. */
 private const val MAX_WRITES_PER_TRANSACTION = 500
+
+/**
+ * [LeaderboardStore] auf Firestore (ADR-0046). Die globale Abfrage braucht den
+ * Composite-Index aus `firestore.indexes.json`; Freunde werden per
+ * Dokument-ID in `in`-Abfragen zu je [LEADERBOARD_IN_QUERY_CHUNK] geladen.
+ */
+class FirestoreLeaderboardStore(private val firebase: LazyFirebase) : LeaderboardStore {
+
+    private val db: FirebaseFirestore get() = firebase.firestore
+
+    private fun ref(uid: String) = db.collection(LEADERBOARD).document(uid)
+
+    override suspend fun upsert(uid: String, stats: LeaderboardStats) = firestoreCall {
+        val data = mapOf(
+            LeaderboardFields.DISPLAY_NAME to stats.displayName,
+            LeaderboardFields.THREE_DART_AVERAGE to stats.threeDartAverage,
+            LeaderboardFields.X01_LEGS to stats.x01Legs.toLong(),
+            LeaderboardFields.CHECKOUT_RATE to stats.checkoutRate,
+            LeaderboardFields.FIRST_NINE_AVERAGE to stats.firstNineAverage,
+            LeaderboardFields.UPDATED_AT to FieldValue.serverTimestamp(),
+        )
+        db.runTransaction { tx ->
+            tx.set(ref(uid), data)
+            Unit
+        }.await()
+        Unit
+    }
+
+    override suspend fun delete(uid: String) = firestoreCall {
+        db.runTransaction { tx ->
+            tx.delete(ref(uid))
+            Unit
+        }.await()
+        Unit
+    }
+
+    override suspend fun top(minLegs: Int, limit: Int): List<LeaderboardEntry> = firestoreCall {
+        db.collection(LEADERBOARD)
+            .whereGreaterThanOrEqualTo(LeaderboardFields.X01_LEGS, minLegs.toLong())
+            .orderBy(LeaderboardFields.THREE_DART_AVERAGE, Query.Direction.DESCENDING)
+            // explizit = implizite Sortierung der Ungleichung; passt zum Index (beide DESC)
+            .orderBy(LeaderboardFields.X01_LEGS, Query.Direction.DESCENDING)
+            .limit(limit.toLong())
+            .get(Source.SERVER).await()
+            .documents.mapNotNull(::toEntry)
+    }
+
+    override suspend fun entriesFor(uids: List<String>): List<LeaderboardEntry> = firestoreCall {
+        uids.distinct().chunked(LEADERBOARD_IN_QUERY_CHUNK).flatMap { chunk ->
+            db.collection(LEADERBOARD)
+                .whereIn(FieldPath.documentId(), chunk)
+                .get(Source.SERVER).await()
+                .documents.mapNotNull(::toEntry)
+        }
+    }
+
+    private fun toEntry(doc: DocumentSnapshot): LeaderboardEntry? = leaderboardEntryOf(
+        uid = doc.id,
+        displayName = doc.getString(LeaderboardFields.DISPLAY_NAME),
+        threeDartAverage = doc.getDouble(LeaderboardFields.THREE_DART_AVERAGE),
+        x01Legs = doc.getLong(LeaderboardFields.X01_LEGS),
+        checkoutRate = doc.getDouble(LeaderboardFields.CHECKOUT_RATE),
+        firstNineAverage = doc.getDouble(LeaderboardFields.FIRST_NINE_AVERAGE),
+    )
+}

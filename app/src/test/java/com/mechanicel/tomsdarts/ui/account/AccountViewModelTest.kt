@@ -9,13 +9,17 @@ import com.mechanicel.tomsdarts.online.AccountRepository
 import com.mechanicel.tomsdarts.online.AccountUser
 import com.mechanicel.tomsdarts.online.FakeAuthGateway
 import com.mechanicel.tomsdarts.online.FakeCloud
+import com.mechanicel.tomsdarts.online.FakeLeaderboardStore
 import com.mechanicel.tomsdarts.online.FakePlayerDao
 import com.mechanicel.tomsdarts.online.FakeTokenSource
 import com.mechanicel.tomsdarts.online.GoogleIdTokenResult
 import com.mechanicel.tomsdarts.online.InMemoryPreferencesDataStore
+import com.mechanicel.tomsdarts.online.LeaderboardRepository
 import com.mechanicel.tomsdarts.online.LocalAccount
 import com.mechanicel.tomsdarts.online.OnlineError
 import com.mechanicel.tomsdarts.online.OnlineException
+import com.mechanicel.tomsdarts.online.PlayerNameSource
+import com.mechanicel.tomsdarts.online.X01LegsSource
 import com.mechanicel.tomsdarts.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -52,7 +56,17 @@ class AccountViewModelTest {
         listOf(Player(id = 1, name = "Tom", createdAt = 0), Player(id = 2, name = "Anna", createdAt = 0)),
     )
 
-    private fun newViewModel() = AccountViewModel(repository, PlayerRepository(playerDao), tokenSource)
+    private val leaderboardStore = FakeLeaderboardStore()
+    private val leaderboard = LeaderboardRepository(
+        localStore = store,
+        playerNames = PlayerNameSource { id -> playerDao.getById(id)?.name },
+        legsSource = X01LegsSource { emptyList() },
+        leaderboardStore = leaderboardStore,
+        friendsStore = FakeCloud(),
+    )
+
+    private fun newViewModel() =
+        AccountViewModel(repository, PlayerRepository(playerDao), tokenSource, leaderboard)
 
     private fun TestScope.collect(viewModel: AccountViewModel) {
         backgroundScope.launch { viewModel.uiState.collect {} }
@@ -329,6 +343,7 @@ class AccountViewModelTest {
             AccountRepository(store, gateway, cloudProfileStore = cloud),
             PlayerRepository(playerDao),
             tokenSource,
+            leaderboard,
         )
         collect(viewModel)
         assertTrue("ohne Konto keine Cloud-Zugriffe", cloud.calls.isEmpty())
@@ -354,6 +369,7 @@ class AccountViewModelTest {
             AccountRepository(store, gateway, cloudProfileStore = cloud),
             PlayerRepository(playerDao),
             tokenSource,
+            leaderboard,
         )
         collect(viewModel)
         viewModel.signIn(context)
@@ -363,5 +379,67 @@ class AccountViewModelTest {
         assertEquals(listOf("upsert:uid-1:Tom"), cloud.calls)
         assertNull(viewModel.message.value)
         assertTrue(viewModel.uiState.value is AccountUiState.SignedIn)
+    }
+
+    @Test
+    fun statistikTeilenEinschaltenLaedtHochUndAusschaltenLoescht() =
+        runTest(mainDispatcherRule.testDispatcher.scheduler) {
+            gateway.user = AccountUser("me", null)
+            store.saveAccount(AccountUser("me", null))
+            store.linkPlayer(1)
+            val viewModel = newViewModel()
+            collect(viewModel)
+            assertEquals(false, (viewModel.uiState.value as AccountUiState.SignedIn).shareStats)
+
+            viewModel.setShareStats(true)
+            runCurrent()
+            assertEquals(true, (viewModel.uiState.value as AccountUiState.SignedIn).shareStats)
+            assertEquals(AccountMessage.SHARE_UPLOADED, viewModel.message.value)
+            assertEquals("Tom", leaderboardStore.docs.getValue("me").displayName)
+
+            viewModel.setShareStats(false)
+            runCurrent()
+            assertEquals(false, (viewModel.uiState.value as AccountUiState.SignedIn).shareStats)
+            assertTrue(leaderboardStore.docs.isEmpty())
+            assertEquals(listOf("upsert:me", "delete:me"), leaderboardStore.calls)
+        }
+
+    @Test
+    fun statistikTeilenOfflineBleibtAnMitHinweis() = runTest(mainDispatcherRule.testDispatcher.scheduler) {
+        gateway.user = AccountUser("me", null)
+        store.saveAccount(AccountUser("me", null))
+        store.linkPlayer(1)
+        leaderboardStore.failure = OnlineException(OnlineError.NETWORK)
+        val viewModel = newViewModel()
+        collect(viewModel)
+
+        viewModel.setShareStats(true)
+        runCurrent()
+        assertEquals(true, (viewModel.uiState.value as AccountUiState.SignedIn).shareStats)
+        assertEquals(AccountMessage.SHARE_PENDING, viewModel.message.value)
+
+        viewModel.onMessageShown()
+        viewModel.setShareStats(false)
+        runCurrent()
+        assertEquals("Loeschen gescheitert: bleibt an", true, (viewModel.uiState.value as AccountUiState.SignedIn).shareStats)
+        assertEquals(AccountMessage.NETWORK_ERROR, viewModel.message.value)
+    }
+
+    @Test
+    fun statistikTeilenSonstigerFehler() = runTest(mainDispatcherRule.testDispatcher.scheduler) {
+        gateway.user = AccountUser("me", null)
+        store.saveAccount(AccountUser("me", null))
+        store.linkPlayer(1)
+        leaderboardStore.failure = OnlineException(OnlineError.UNKNOWN)
+        val viewModel = newViewModel()
+        collect(viewModel)
+
+        viewModel.setShareStats(true)
+        runCurrent()
+        assertEquals(AccountMessage.SHARE_FAILED, viewModel.message.value)
+        viewModel.onMessageShown()
+        viewModel.setShareStats(false)
+        runCurrent()
+        assertEquals(AccountMessage.UNSHARE_FAILED, viewModel.message.value)
     }
 }

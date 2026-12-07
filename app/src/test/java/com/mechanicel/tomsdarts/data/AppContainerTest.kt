@@ -3,6 +3,8 @@ package com.mechanicel.tomsdarts.data
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.google.firebase.FirebaseApp
+import com.mechanicel.tomsdarts.online.LeaderboardAutoUpload
+import com.mechanicel.tomsdarts.online.UploadResult
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -47,6 +49,10 @@ class AppContainerTest {
         container.accountRepository.verifySession()
         container.accountRepository.syncCloudProfile("Tom")
         assertNotNull("friendsRepository darf nicht null sein", container.friendsRepository)
+        // Leaderboard (ADR-0046): ohne Konto weder Upload noch Schalter-Aenderung mit Netz.
+        assertEquals(UploadResult.SIGNED_OUT, container.leaderboardRepository.uploadIfEnabled())
+        assertEquals(UploadResult.SIGNED_OUT, container.leaderboardRepository.setShareStats(false))
+        (container.matchFinishedListener as LeaderboardAutoUpload).launchUpload().join()
         assertNull("ohne Login kein Konto", container.accountRepository.account.first())
         assertTrue(
             "FirebaseApp darf ohne Login nicht initialisiert sein",
