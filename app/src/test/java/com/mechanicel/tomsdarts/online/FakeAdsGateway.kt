@@ -2,6 +2,7 @@ package com.mechanicel.tomsdarts.online
 
 import android.app.Activity
 import android.view.View
+import kotlinx.coroutines.awaitCancellation
 
 /**
  * Fake-[AdsGateway] (ADR-0047): kein UMP, kein Mobile Ads SDK, kein Netz.
@@ -16,6 +17,9 @@ class FakeAdsGateway : AdsGateway {
     var consentUpdateFailure: Exception? = null
     var consentFormFailure: Exception? = null
     var privacyFormFailure: Exception? = null
+
+    /** Formular kehrt nie zurueck (verlorener UMP-Callback, z.B. Rotation). */
+    var privacyFormHangs = false
 
     override suspend fun updateConsentInfo(activity: Activity) {
         calls += "updateConsentInfo"
@@ -40,6 +44,7 @@ class FakeAdsGateway : AdsGateway {
     override suspend fun showPrivacyOptionsForm(activity: Activity) {
         calls += "showPrivacyOptionsForm"
         privacyFormFailure?.let { throw it }
+        if (privacyFormHangs) awaitCancellation()
     }
 
     override suspend fun initializeSdk() {

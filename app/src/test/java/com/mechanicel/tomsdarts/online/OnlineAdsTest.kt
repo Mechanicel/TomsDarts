@@ -73,7 +73,9 @@ class OnlineAdsTest {
     }
 
     @Test
-    fun consentVerweigertKeineWerbungUndKeinSdk() = runTest {
+    fun consentNichtErteilbarKeineWerbungUndKeinSdk() = runTest {
+        // canRequestAds() == false: Consent (noch) nicht eingeholt bzw. nicht einholbar.
+        // Nach einer Ablehnung liefert UMP true (nicht personalisierte Werbung).
         gateway.canRequest = false
 
         assertFalse(ads.prepareBanner(activity, AdPlacement.LEADERBOARD))

@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * ViewModel des Konto-Bildschirms (ADR-0023/0044): Google-Login, Logout,
@@ -192,15 +193,18 @@ class AccountViewModel(
 
     /**
      * Oeffnet die Datenschutz-Optionen der Werbung (UMP, ADR-0047). Nur angemeldet
-     * sichtbar; [activity] wird nur fuer die Dauer des Formulars gehalten.
+     * sichtbar; [activity] wird nur fuer die Dauer des Formulars gehalten. Geht der
+     * UMP-Callback verloren (z.B. Rotation), endet das Warten nach
+     * [AD_PRIVACY_TIMEOUT_MS] still - die Aktionen werden wieder freigegeben und
+     * die Activity nicht laenger referenziert.
      */
     fun openAdPrivacyOptions(activity: Activity) {
         val ads = onlineAds ?: return
         if (!busy.compareAndSet(expect = false, update = true)) return
         viewModelScope.launch {
             try {
-                when (ads.openPrivacyOptions(activity)) {
-                    PrivacyOptionsResult.SHOWN, PrivacyOptionsResult.SIGNED_OUT -> Unit
+                when (withTimeoutOrNull(AD_PRIVACY_TIMEOUT_MS) { ads.openPrivacyOptions(activity) }) {
+                    null, PrivacyOptionsResult.SHOWN, PrivacyOptionsResult.SIGNED_OUT -> Unit
                     PrivacyOptionsResult.NOT_REQUIRED -> _message.value = AccountMessage.AD_PRIVACY_NOT_REQUIRED
                     PrivacyOptionsResult.FAILED -> _message.value = AccountMessage.AD_PRIVACY_FAILED
                 }
@@ -238,6 +242,9 @@ class AccountViewModel(
         }
 
     companion object {
+        /** Maximale Wartezeit auf das UMP-Formular der Datenschutz-Optionen. */
+        const val AD_PRIVACY_TIMEOUT_MS = 60_000L
+
         /**
          * Factory, die Repositories und Token-Quelle aus dem [AppContainer] der
          * [TomsDartsApp] bezieht (alles lazy, kein Firebase-Zugriff beim Bauen).

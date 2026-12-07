@@ -28,6 +28,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -480,6 +481,39 @@ class AccountViewModelTest {
         assertEquals(AccountMessage.AD_PRIVACY_FAILED, viewModel.message.value)
         assertTrue("Datenschutz-Optionen initialisieren kein SDK", "initializeSdk" !in ads.calls)
     }
+
+    @Test
+    fun werbeDatenschutzOptionenVerlorenerCallbackGibtNachTimeoutFrei() =
+        runTest(mainDispatcherRule.testDispatcher.scheduler) {
+            gateway.user = AccountUser("me", null)
+            store.saveAccount(AccountUser("me", null))
+            val ads = FakeAdsGateway().apply { privacyFormHangs = true }
+            val viewModel = AccountViewModel(
+                repository,
+                PlayerRepository(playerDao),
+                tokenSource,
+                leaderboard,
+                OnlineAds(isSignedIn = { store.account.first() != null }, gatewayProvider = { ads }),
+            )
+            collect(viewModel)
+            val activity = Robolectric.buildActivity(Activity::class.java).get()
+
+            viewModel.openAdPrivacyOptions(activity)
+            runCurrent()
+            assertTrue((viewModel.uiState.value as AccountUiState.SignedIn).busy)
+
+            advanceTimeBy(AccountViewModel.AD_PRIVACY_TIMEOUT_MS + 1)
+            runCurrent()
+            assertEquals(false, (viewModel.uiState.value as AccountUiState.SignedIn).busy)
+            assertNull("Timeout ist still", viewModel.message.value)
+
+            // Danach ist die Aktion wieder moeglich.
+            ads.privacyFormHangs = false
+            ads.privacyOptionsRequired = false
+            viewModel.openAdPrivacyOptions(activity)
+            runCurrent()
+            assertEquals(AccountMessage.AD_PRIVACY_NOT_REQUIRED, viewModel.message.value)
+        }
 
     @Test
     fun werbeDatenschutzOptionenAbgemeldetOhneUmp() = runTest(mainDispatcherRule.testDispatcher.scheduler) {

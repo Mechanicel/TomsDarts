@@ -22,7 +22,9 @@ Analyse- oder Absturzberichte und keine Netzwerkverbindung.
 
 Lokale Daten kannst du jederzeit in der App löschen oder durch Deinstallation entfernen. Die
 Android-Sicherung (Google-Backup) kann lokale App-Daten nach den Einstellungen deines Geräts
-sichern; Konto-Daten der Online-Funktionen sind davon ausgeschlossen.
+sichern. Davon ausgeschlossen ist der lokale Konto-Zustand der Online-Funktionen; enthalten sein
+können dagegen die lokal gespeicherte Werbe-Einwilligung (UMP) und Einstellungen des
+Werbe-SDK, sofern du die Online-Funktionen genutzt hast.
 
 ## 3. Optionale Online-Funktionen (nur nach Anmeldung)
 
@@ -40,8 +42,12 @@ Funktion des Offline-Kerns verloren.
 
 ### 3.2 Cloud-Daten (Cloud Firestore)
 
-- **Profil:** Anzeigename (Name des von dir gewählten lokalen Spielers) und dein Freundescode.
-- **Freunde:** Freundschaftsanfragen und Freundschaften (Nutzer-IDs der Beteiligten).
+- **Profil:** Anzeigename (Name des von dir gewählten lokalen Spielers), dein Freundescode
+  sowie Zeitstempel (angelegt/aktualisiert). Das öffentliche Kurzprofil (Anzeigename +
+  Freundescode) kann jeder angemeldete Nutzer per Einzelabruf über deine Nutzer-ID lesen
+  (z. B. für Freundesliste und Anfragen); eine Liste aller Nutzer ist nicht abrufbar.
+- **Freunde:** Freundschaftsanfragen und Freundschaften (Nutzer-IDs der Beteiligten,
+  Zeitpunkt der Anfrage).
 - **Bestenliste (nur mit Schalter „Statistik teilen", standardmäßig aus):** Anzeigename,
   X01-3-Dart-Average, Anzahl X01-Legs, Checkout-Quote, First-9-Average, Zeitpunkt der
   Aktualisierung. Diese Werte sind für andere angemeldete Nutzer sichtbar.
@@ -55,8 +61,10 @@ Funktion des Offline-Kerns verloren.
 - Im Online-Bereich (Bestenliste, Freunde) wird ein Werbebanner von **Google AdMob** angezeigt.
   Im Offline-Kern gibt es keine Werbung.
 - Vor der ersten Anzeige fragt die App über die **Google User Messaging Platform (UMP)** deine
-  Einwilligung ab, sofern gesetzlich erforderlich (z. B. im EWR/UK). Ob personalisierte Werbung
-  erfolgt, hängt von deiner Wahl ab; ohne erforderliche Einwilligung werden keine Anzeigen geladen.
+  Einwilligung ab, sofern gesetzlich erforderlich (z. B. im EWR/UK). **Vor deiner Entscheidung
+  werden keine Anzeigen geladen.** Willigst du ein, kann personalisierte Werbung erscheinen;
+  lehnst du ab, werden nur nicht personalisierte (bzw. eingeschränkte) Anzeigen ausgespielt.
+  Kann die Abfrage nicht durchgeführt werden (z. B. offline), zeigt die App keine Werbung.
 - **Daten:** Werbe-ID des Geräts (Android Advertising ID, Berechtigung `AD_ID`), App-Set-ID,
   IP-Adresse (daraus ungefährer Standort), Geräte- und App-Informationen, Interaktionen mit
   Anzeigen (Einblendungen, Klicks) sowie Diagnosedaten des Werbe-SDK.

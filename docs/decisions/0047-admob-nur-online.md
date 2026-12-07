@@ -16,10 +16,11 @@ und wie die IDs bis zum Release gepflegt werden. Online-Matches gibt es noch nic
   **und** ein Online-Screen ein Banner anfordert. Manifest: `DELAY_APP_MEASUREMENT_INIT=true`,
   `MobileAdsInitProvider` vorsorglich entfernt (25.x bringt keinen mehr mit).
 - **Consent (UMP):** pro Prozess einmal `requestConsentInfoUpdate` + Formular falls nötig, erst
-  danach – nur bei `canRequestAds()` – `MobileAds.initialize` und Banner. Jeder Fehler (offline,
+  danach – nur bei `canRequestAds()` – `MobileAds.initialize` und Banner (`canRequestAds()` ist
+  auch nach einer Ablehnung true → nur nicht personalisierte Anzeigen). Jeder Fehler (offline,
   Formular) = keine Werbung, kein Absturz; nächster Screen-Besuch versucht es erneut. Konto ›
   „Datenschutz-Einstellungen (Werbung)" öffnet das Privacy-Options-Formular (oder meldet „nicht
-  nötig").
+  nötig"); verlorene UMP-Callbacks (Rotation) enden still nach 60 s.
 - **IDs:** Googles offizielle Test-IDs zentral in `app/build.gradle.kts` (`admobAppId` →
   Manifest-Placeholder, `admobBannerUnitId` → `BuildConfig.ADMOB_BANNER_UNIT_ID`); Tom ersetzt
   sie dort vor dem Release.
