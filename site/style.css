@@ -1,0 +1,84 @@
+/* TomsDarts – statische Info-Seite (Vercel). Keine externen Schriften, Skripte oder Tracker. */
+:root {
+  --paper: #f7f5f0;
+  --ink: #1b1b1a;
+  --muted: #5d5b56;
+  --rule: #dcd8ce;
+  --red: #b3122b;
+  --green: #0b6b3a;
+  --card: #ffffff;
+  --measure: 42rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151514;
+    --ink: #ecebe6;
+    --muted: #a3a19a;
+    --rule: #34332f;
+    --red: #ef5a6c;
+    --green: #4cc287;
+    --card: #1d1d1b;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+a { color: var(--red); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 2px; }
+
+.wrap { max-width: var(--measure); margin: 0 auto; padding: 0 1.25rem; }
+
+header.site {
+  border-bottom: 1px solid var(--rule);
+  padding: 1.1rem 0;
+}
+header.site .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.brand { font-weight: 700; font-size: 1.15rem; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+.brand .dot { color: var(--red); }
+nav.site a { color: var(--muted); text-decoration: none; margin-left: 1.1rem; font-size: 0.95rem; }
+nav.site a:first-child { margin-left: 0; }
+nav.site a[aria-current="page"], nav.site a:hover { color: var(--ink); }
+
+main { padding: 2.5rem 0 3.5rem; }
+
+h1 { font-size: 2rem; line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 0.5rem; }
+h2 { font-size: 1.3rem; line-height: 1.3; margin: 2.4rem 0 0.6rem; padding-top: 1.4rem; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.05rem; margin: 1.6rem 0 0.4rem; }
+p, ul, ol { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.3rem; }
+li { margin-bottom: 0.35rem; }
+.lead { font-size: 1.2rem; color: var(--muted); margin-bottom: 2rem; }
+.meta { color: var(--muted); font-size: 0.95rem; }
+code { font-size: 0.92em; background: var(--card); border: 1px solid var(--rule); border-radius: 4px; padding: 0.05em 0.35em; }
+
+.facts { list-style: none; padding: 0; margin: 1.5rem 0 2rem; display: grid; gap: 0.75rem; }
+.facts li { background: var(--card); border: 1px solid var(--rule); border-left: 4px solid var(--green); border-radius: 6px; padding: 0.8rem 1rem; margin: 0; }
+.facts li.online { border-left-color: var(--red); }
+.facts strong { display: block; }
+
+.note { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.1rem; margin: 1.25rem 0; }
+
+address { font-style: normal; }
+
+table { width: 100%; border-collapse: collapse; margin: 0 0 1rem; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--rule); }
+th { color: var(--muted); font-weight: 600; }
+
+footer.site { border-top: 1px solid var(--rule); padding: 1.25rem 0 2rem; color: var(--muted); font-size: 0.9rem; }
+footer.site a { color: var(--muted); margin-right: 1rem; }
+
+@media (max-width: 30rem) {
+  h1 { font-size: 1.65rem; }
+  nav.site a { margin-left: 0.8rem; }
+}

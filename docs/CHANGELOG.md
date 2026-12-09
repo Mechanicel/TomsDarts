@@ -2320,3 +2320,8 @@ Firestore-Rules veröffentlicht, Leaderboard-Index angelegt, Analytics-Verknüpf
 API-Key auf Android-App (Debug- + Release-SHA-1) beschränkt, Release-SHA in Firebase. AdMob-App
 „TomsDarts" + Banner-Anzeigenblock angelegt; Release-Builds nutzen die echten IDs, Debug-Builds
 weiter Googles Test-IDs (`app/build.gradle.kts`).
+
+### 2026-12-09 — Info-Seite auf Vercel
+Statische Seite unter `site/` (Start, Datenschutzerklärung, Konto löschen, Impressum), ohne
+Cookies, externe Schriften, Skripte oder Tracking; gehostet als https://tomsdarts.vercel.app.
+`docs/PRIVACY.md` mit echten Angaben gefüllt und auf die Seite verwiesen.

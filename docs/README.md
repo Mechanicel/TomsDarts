@@ -10,6 +10,7 @@ Diese `docs/`-Ablage ist nach Belang aufgeteilt. Was liegt wo:
 | [PRIVACY.md](PRIVACY.md) | Entwurf der Datenschutzerklärung (Offline-Kern ohne Datenerhebung, Online opt-in) + Antworten für das Play-Store-Formular „Datensicherheit" |
 | [CHANGELOG.md](CHANGELOG.md) | Chronologisches Änderungslog (ab ADR-0043 ein kompakter Eintrag pro PR; ältere ausführliche Umsetzungsnotizen bleiben) |
 | [decisions/](decisions/README.md) | Architektur-Entscheidungen (ADRs) — ein Eintrag je bewusster Design-Entscheidung, mit Index |
+| [PRIVACY.md](PRIVACY.md) / [`../site/`](../site/) | Datenschutzerklärung (Markdown-Fassung) bzw. die öffentliche Info-Seite auf https://tomsdarts.vercel.app (Datenschutz, Konto löschen, Impressum) |
 | [CHECKLISTE.md](CHECKLISTE.md) | Pointer-Stub auf diese Datei + ROADMAP (hält Alt-Links am Leben; abgelöst) |
 
 ## Zur Arbeitsweise
