@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TomsDarts-Launcher-Icon, Monochrom (Themed Icon, nur Alpha zaehlt). Erzeugt von store/src/build_assets.py - dort aendern, nicht hier. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.8"
+        android:scaleY="0.8">
+        <path
+            android:fillColor="#FFF7F5F0"
+            android:pathData="M79.46,40.98A28.6,28.6 0 1,1 67.02,28.54L63.87,31.69A24.4,24.4 0 1,0 76.31,44.13z" />
+        <path
+            android:fillColor="#FFF7F5F0"
+            android:pathData="M70.21,45.29A18.4,18.4 0 1,1 62.71,37.79L59.57,40.94A14.2,14.2 0 1,0 67.06,48.43z" />
+        <path
+            android:fillColor="#FFF7F5F0"
+            android:pathData="M48.8,54a5.2,5.2 0 1,1 10.4,0a5.2,5.2 0 1,1 -10.4,0z" />
+        <path
+            android:fillColor="#FFF7F5F0"
+            android:pathData="M54,54L59.66,50.46L62.27,50.96L69.34,43.89L68.99,41.55L70.55,40L78.18,40L82.14,36.04L77.05,30.95L71.96,25.86L68,29.82L68,37.45L66.45,39.01L64.11,38.66L57.04,45.73L57.54,48.34z" />
+    </group>
+</vector>

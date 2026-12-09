@@ -15,6 +15,20 @@ plugins {
     alias(libs.plugins.google.services)
 }
 
+// Release-Signierung (docs/RELEASE.md): Upload-Keystore und Passwoerter liegen NIE im Repo.
+// Werte kommen aus Gradle-Properties (~/.gradle/gradle.properties oder -P...) bzw. gleichnamigen
+// Umgebungsvariablen. Fehlt einer der vier Werte, bleibt der Release-Build unsigniert und baut trotzdem.
+fun uploadSigningValue(name: String): String? =
+    providers.gradleProperty(name).orElse(providers.environmentVariable(name)).orNull
+        ?.takeIf { it.isNotBlank() }
+
+val uploadStoreFile = uploadSigningValue("TOMSDARTS_UPLOAD_STORE_FILE")
+val uploadStorePassword = uploadSigningValue("TOMSDARTS_UPLOAD_STORE_PASSWORD")
+val uploadKeyAlias = uploadSigningValue("TOMSDARTS_UPLOAD_KEY_ALIAS")
+val uploadKeyPassword = uploadSigningValue("TOMSDARTS_UPLOAD_KEY_PASSWORD")
+val hasUploadSigning = listOf(uploadStoreFile, uploadStorePassword, uploadKeyAlias, uploadKeyPassword)
+    .all { it != null }
+
 android {
     namespace = "com.mechanicel.tomsdarts"
     compileSdk {
@@ -28,7 +42,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -36,8 +50,22 @@ android {
         buildConfigField("String", "ADMOB_BANNER_UNIT_ID", "\"$admobTestBannerUnitId\"")
     }
 
+    signingConfigs {
+        if (hasUploadSigning) {
+            create("release") {
+                storeFile = file(uploadStoreFile!!)
+                storePassword = uploadStorePassword
+                keyAlias = uploadKeyAlias
+                keyPassword = uploadKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (hasUploadSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             manifestPlaceholders["admobAppId"] = admobReleaseAppId
             buildConfigField("String", "ADMOB_BANNER_UNIT_ID", "\"$admobReleaseBannerUnitId\"")
             optimization {

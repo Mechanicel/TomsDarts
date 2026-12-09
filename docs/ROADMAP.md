@@ -151,3 +151,16 @@
 - [x] Echte AdMob-App-/Anzeigen-IDs eintragen (nur Release-Build) → [FIREBASE](FIREBASE.md#werbung-monetarisierung)
 - [x] Datenschutzerklärung, Kontolöschung + Impressum hosten (Vercel, `site/`) → [PRIVACY](PRIVACY.md)
 - [ ] Play-Console-Formular „Datensicherheit" ausfüllen (Tom, Vorlage in PRIVACY.md) → [PRIVACY](PRIVACY.md)
+
+---
+
+## Release (Play Store)
+
+- [x] Eigenes App-Icon (Adaptive Icon + Monochrom-Ebene, Bitmap-Mipmaps entfernt) → [RELEASE](RELEASE.md#app-icon-und-store-grafiken)
+- [x] Store-Grafiken in `store/` (Icon 512×512, Feature-Grafik 1024×500, SVG-Quellen) → [RELEASE](RELEASE.md#app-icon-und-store-grafiken)
+- [x] Release-Signierung über Gradle-Properties/Umgebungsvariablen (ohne Geheimnisse im Repo) → [RELEASE](RELEASE.md#signierung-und-build)
+- [x] Store-Texte + vorbereitete Play-Console-Antworten → [RELEASE](RELEASE.md#store-eintrag-deutsch)
+- [ ] Signing-Properties setzen + signiertes AAB bauen (Tom) → [RELEASE](RELEASE.md#signierung-und-build)
+- [ ] Telefon-Screenshots für den Store-Eintrag (Tom) → [RELEASE](RELEASE.md#ablauf-bis-zur-veröffentlichung)
+- [ ] `app-ads.txt` auf https://tomsdarts.vercel.app für die AdMob-App-Verifizierung → [FIREBASE](FIREBASE.md#werbung-monetarisierung)
+- [ ] Geschlossener Test (≥ 12 Tester, 14 Tage) → Produktionszugriff beantragen (Tom) → [RELEASE](RELEASE.md#testpflicht-für-neue-private-entwicklerkonten)

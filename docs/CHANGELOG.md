@@ -2325,3 +2325,9 @@ weiter Googles Test-IDs (`app/build.gradle.kts`).
 Statische Seite unter `site/` (Start, Datenschutzerklärung, Konto löschen, Impressum), ohne
 Cookies, externe Schriften, Skripte oder Tracking; gehostet als https://tomsdarts.vercel.app.
 `docs/PRIVACY.md` mit echten Angaben gefüllt und auf die Seite verwiesen.
+
+### 2026-12-09 — Release-Vorbereitung (Play Store)
+Eigenes Launcher-Icon (Adaptive Icon: Dartscheibe + Dart als Vektor, Monochrom-Ebene für Themed
+Icons; Bitmap-Mipmaps entfernt, da minSdk 26) und Store-Grafiken in `store/` aus einer Quelle
+(`store/src/build_assets.py`). Release-Signierung liest den Upload-Keystore aus Gradle-Properties
+bzw. Umgebungsvariablen (sonst unsigniert); versionName `1.0.0`. Neu: [RELEASE.md](RELEASE.md).
