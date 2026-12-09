@@ -15,6 +15,7 @@ import com.mechanicel.tomsdarts.online.InMemoryPreferencesDataStore
 import com.mechanicel.tomsdarts.online.OnlineError
 import com.mechanicel.tomsdarts.online.OnlineException
 import com.mechanicel.tomsdarts.testing.MainDispatcherRule
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -49,8 +50,10 @@ class FriendsViewModelTest {
         store.linkPlayer(1)
     }
 
+    /** Neues ViewModel, Screen betreten, Laden abgeschlossen. */
     private fun TestScope.loaded(): FriendsViewModel {
         val viewModel = newViewModel()
+        viewModel.onScreenEntered()
         runCurrent()
         return viewModel
     }
@@ -59,8 +62,7 @@ class FriendsViewModelTest {
 
     @Test
     fun ohneKontoAbgemeldetUndKeinCloudZugriff() = runTest(mainDispatcherRule.testDispatcher.scheduler) {
-        val viewModel = newViewModel()
-        runCurrent()
+        val viewModel = loaded()
 
         assertEquals(FriendsUiState.SignedOut, viewModel.uiState.value)
         assertTrue(cloud.calls.isEmpty())
@@ -75,6 +77,54 @@ class FriendsViewModelTest {
 
         assertEquals(FriendsUiState.NeedsProfile, viewModel.uiState.value)
         assertTrue(cloud.calls.isEmpty())
+    }
+
+    @Test
+    fun ohneBetretenKeinLaden() = runTest(mainDispatcherRule.testDispatcher.scheduler) {
+        signedInWithProfile()
+
+        val viewModel = newViewModel()
+        runCurrent()
+
+        assertEquals(FriendsUiState.Loading, viewModel.uiState.value)
+        assertTrue(cloud.calls.isEmpty())
+    }
+
+    @Test
+    fun erneutesBetretenNachProfilwahlZeigtFreunde() = runTest(mainDispatcherRule.testDispatcher.scheduler) {
+        // Freunde vor „Mein Profil" geoeffnet (Activity-weites ViewModel bleibt bestehen).
+        store.saveAccount(AccountUser("me", null))
+        val viewModel = loaded()
+        assertEquals(FriendsUiState.NeedsProfile, viewModel.uiState.value)
+
+        store.linkPlayer(1)
+        val gate = CompletableDeferred<Unit>().also { cloud.upsertGate = it }
+        viewModel.onScreenEntered()
+        runCurrent()
+        assertEquals(FriendsUiState.Loading, viewModel.uiState.value)
+
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals("Tom", cloud.profiles.getValue("me").displayName)
+        assertTrue(viewModel.uiState.value is FriendsUiState.Content)
+    }
+
+    @Test
+    fun erneutesBetretenMitStandAktualisiertAnOrt() = runTest(mainDispatcherRule.testDispatcher.scheduler) {
+        signedInWithProfile()
+        val viewModel = loaded()
+        cloud.addUser("anna", "Anna", "ANNA2345")
+        cloud.requests += "anna" to "me"
+        val gate = CompletableDeferred<Unit>().also { cloud.upsertGate = it }
+
+        viewModel.onScreenEntered()
+        runCurrent()
+        assertTrue("Stand bleibt stehen", viewModel.content().busy)
+
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(listOf("anna"), viewModel.content().incoming.map { it.uid })
+        assertFalse(viewModel.content().busy)
     }
 
     @Test

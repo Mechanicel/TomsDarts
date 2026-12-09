@@ -16,6 +16,7 @@ import com.mechanicel.tomsdarts.online.SendRequestResult
 import com.mechanicel.tomsdarts.online.cloudDisplayName
 import com.mechanicel.tomsdarts.online.resolveDisplayName
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +30,10 @@ import kotlinx.coroutines.launch
  *
  * Nur angemeldet erreichbar; ohne lokales Konto wird Firebase nicht angefasst.
  * Waehrend einer Aktion ([FriendsUiState.Content.busy]) werden weitere ignoriert.
+ *
+ * Das ViewModel lebt Activity-weit (Screen-Wechsel ohne Navigation), daher laedt
+ * es nicht im `init`, sondern bei jedem Betreten ueber [onScreenEntered] - sonst
+ * blieben z.B. „kein Profil" oder ein Fehler bis zum Prozessneustart stehen.
  */
 class FriendsViewModel(
     private val accountRepository: AccountRepository,
@@ -54,9 +59,14 @@ class FriendsViewModel(
     /** UID des angemeldeten Kontos nach erfolgreichem Laden. */
     private var uid: String? = null
 
-    init {
-        refresh()
-    }
+    private var loadJob: Job? = null
+
+    /**
+     * Beim Betreten des Screens aufrufen: laedt neu (Profil-, Login- oder
+     * Teilen-Aenderungen seit dem letzten Besuch). Ein geladener Stand bleibt
+     * dabei stehen, sonst wird „Laden" gezeigt.
+     */
+    fun onScreenEntered() = refresh()
 
     /** Laedt den Stand neu (auch „Erneut versuchen"). */
     fun refresh() {
@@ -67,7 +77,9 @@ class FriendsViewModel(
         } else {
             FriendsUiState.Loading
         }
-        viewModelScope.launch { load() }
+        // Ein noch laufendes Laden (z.B. Rotation waehrend des ersten Ladens) ersetzen.
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch { load() }
     }
 
     /** Aktualisiert die Code-Eingabe. */

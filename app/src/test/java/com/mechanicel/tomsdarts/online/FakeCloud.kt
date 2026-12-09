@@ -10,6 +10,9 @@ class FakeCloud : CloudProfileStore, FriendsStore {
     val calls = mutableListOf<String>()
     var failure: OnlineException? = null
 
+    /** Haelt [upsertProfile] an, bis das Deferred erfuellt ist (Zwischenzustaende pruefen). */
+    var upsertGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+
     /** uid -> Profil (users + profiles in einem). */
     val profiles = mutableMapOf<String, PublicProfile>()
     val codes = mutableMapOf<String, String>()
@@ -31,6 +34,7 @@ class FakeCloud : CloudProfileStore, FriendsStore {
 
     override suspend fun upsertProfile(uid: String, displayName: String): String {
         call("upsert:$uid:$displayName")
+        upsertGate?.await()
         val existing = profiles[uid]
         val code = existing?.friendCode ?: generateFreeCode()
         codes[code] = uid

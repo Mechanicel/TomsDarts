@@ -93,6 +93,8 @@ fun LeaderboardScreen(
     val tab by viewModel.tab.collectAsStateWithLifecycle()
     val shareStats by viewModel.shareStats.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
+    // ViewModel ist Activity-weit: bei jedem Betreten neu laden (nicht nur beim ersten).
+    LaunchedEffect(viewModel) { viewModel.onScreenEntered() }
     LeaderboardScreenContent(
         uiState = uiState,
         tab = tab,

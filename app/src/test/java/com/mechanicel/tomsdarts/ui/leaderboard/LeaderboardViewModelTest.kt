@@ -15,6 +15,7 @@ import com.mechanicel.tomsdarts.online.PlayerNameSource
 import com.mechanicel.tomsdarts.online.X01LegsSource
 import com.mechanicel.tomsdarts.online.testStats
 import com.mechanicel.tomsdarts.testing.MainDispatcherRule
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -52,9 +53,11 @@ class LeaderboardViewModelTest {
         if (share) store.setShareStats(true)
     }
 
+    /** Neues ViewModel, Screen betreten, Laden abgeschlossen. */
     private fun TestScope.loaded(): LeaderboardViewModel {
         val viewModel = LeaderboardViewModel(store.account, repository)
         backgroundScope.launch { viewModel.shareStats.collect {} }
+        viewModel.onScreenEntered()
         runCurrent()
         return viewModel
     }
@@ -103,6 +106,47 @@ class LeaderboardViewModelTest {
 
         assertTrue(viewModel.uiState.value is LeaderboardUiState.Content)
         assertEquals(null, viewModel.message.value)
+    }
+
+    @Test
+    fun erneutesBetretenNachTeilenEinschaltenLaedtHochUndNeu() = runTest(mainDispatcherRule.testDispatcher.scheduler) {
+        // Bestenliste geoeffnet, dann im Konto „Statistik teilen" eingeschaltet.
+        signedIn(share = false)
+        val viewModel = loaded()
+        assertEquals(listOf("top:10:100"), leaderboard.calls)
+        store.setShareStats(true)
+        leaderboard.docs["a"] = testStats("Anna", 70.0, 20)
+        val gate = CompletableDeferred<Unit>().also { leaderboard.upsertGate = it }
+
+        viewModel.onScreenEntered()
+        runCurrent()
+        assertTrue("Liste bleibt stehen", viewModel.content().busy)
+
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(listOf("top:10:100", "upsert:me", "top:10:100"), leaderboard.calls)
+        assertEquals(listOf("a"), viewModel.content().rows.map { it.entry.uid })
+        assertFalse(viewModel.content().busy)
+        assertTrue(viewModel.shareStats.value)
+    }
+
+    @Test
+    fun erneutesBetretenNachFehlerZeigtLadenUndLaedt() = runTest(mainDispatcherRule.testDispatcher.scheduler) {
+        signedIn(share = true)
+        leaderboard.failure = OnlineException(OnlineError.NETWORK)
+        val viewModel = loaded()
+        assertEquals(LeaderboardUiState.Error(offline = true), viewModel.uiState.value)
+
+        leaderboard.failure = null
+        val gate = CompletableDeferred<Unit>().also { leaderboard.upsertGate = it }
+        viewModel.onScreenEntered()
+        runCurrent()
+        assertEquals(LeaderboardUiState.Loading, viewModel.uiState.value)
+
+        gate.complete(Unit)
+        runCurrent()
+        assertTrue(viewModel.uiState.value is LeaderboardUiState.Content)
+        assertEquals(listOf("upsert:me", "top:10:100", "upsert:me", "top:10:100"), leaderboard.calls)
     }
 
     @Test

@@ -104,6 +104,8 @@ fun FriendsScreen(
     val clipLabel = stringResource(R.string.friends_clip_label)
     val shareTemplate = stringResource(R.string.friends_share_text)
     val shareChooser = stringResource(R.string.friends_share_chooser)
+    // ViewModel ist Activity-weit: bei jedem Betreten neu laden (nicht nur beim ersten).
+    LaunchedEffect(viewModel) { viewModel.onScreenEntered() }
     FriendsScreenContent(
         uiState = uiState,
         message = message,
