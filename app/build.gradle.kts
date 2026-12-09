@@ -1,7 +1,10 @@
-// AdMob-IDs (ADR-0047): bis zum Release Googles offizielle TEST-IDs. Fuer den
-// Release NUR hier die echten IDs aus der AdMob-Konsole eintragen (docs/FIREBASE.md).
-val admobAppId = "ca-app-pub-3940256099942544~3347511713"
-val admobBannerUnitId = "ca-app-pub-3940256099942544/9214589741"
+// AdMob-IDs (ADR-0047, docs/FIREBASE.md): Debug-Builds nutzen Googles offizielle TEST-IDs,
+// damit beim Entwickeln keine echten Anzeigen geladen/geklickt werden (ungueltige Zugriffe);
+// nur Release-Builds bekommen die echten IDs aus der AdMob-Konsole (App "TomsDarts").
+val admobTestAppId = "ca-app-pub-3940256099942544~3347511713"
+val admobTestBannerUnitId = "ca-app-pub-3940256099942544/9214589741"
+val admobReleaseAppId = "ca-app-pub-5059424171471768~9876874374"
+val admobReleaseBannerUnitId = "ca-app-pub-5059424171471768/2101104947"
 
 plugins {
     alias(libs.plugins.android.application)
@@ -29,12 +32,14 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        manifestPlaceholders["admobAppId"] = admobAppId
-        buildConfigField("String", "ADMOB_BANNER_UNIT_ID", "\"$admobBannerUnitId\"")
+        manifestPlaceholders["admobAppId"] = admobTestAppId
+        buildConfigField("String", "ADMOB_BANNER_UNIT_ID", "\"$admobTestBannerUnitId\"")
     }
 
     buildTypes {
         release {
+            manifestPlaceholders["admobAppId"] = admobReleaseAppId
+            buildConfigField("String", "ADMOB_BANNER_UNIT_ID", "\"$admobReleaseBannerUnitId\"")
             optimization {
                 enable = false
             }

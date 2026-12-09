@@ -292,10 +292,6 @@ mit folgendem Zuschnitt. Diese Punkte sind bewusst **nicht** in v1, sondern auf 
 - **Support-Mail der Firebase-Authentication umstellen:** Im OAuth-Zustimmungsbildschirm ist
   vorläufig Toms private Adresse als Support-Mail hinterlegt; soll auf eine Projekt-Adresse
   wechseln, sobald eine existiert. Siehe [FIREBASE](FIREBASE.md#projekt-setup-firebase-console).
-- **Google-Analytics-Verknüpfung auf Projektebene:** Das Firebase-Projekt `tomsdarts` ist noch mit
-  Google Analytics verknüpft (kein SDK im Build). Widerspricht dem Grundsatz „kein Firebase
-  Analytics" ([ADR-0023](decisions/0023-firebase-optionale-online-schicht.md)) — Entscheidung, ob
-  die Verknüpfung getrennt wird, liegt bei Tom.
 - **Online-Match zurückgestellt** ([ADR-0044](decisions/0044-online-schicht-umsetzung.md)), aus der Roadmap verschoben:
   - Online-Match: Datenmodell + Würfe-Sync-Protokoll → [FIREBASE](FIREBASE.md#features)
   - Online-Match: Lobby/Einladung (Freund einladen, beitreten) → [FIREBASE](FIREBASE.md#features)

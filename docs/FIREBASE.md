@@ -111,19 +111,22 @@ Firestore und das `google-services`-Plugin eingebunden, lazy: Firebase startet e
 Login ([ADR-0044](decisions/0044-online-schicht-umsetzung.md)).
 
 - **Projekt:** ID `tomsdarts` (Projekt-Nr. 467221064644), **Spark-Tarif** (kostenlos).
-- **Android-App:** `com.mechanicel.tomsdarts` registriert; Debug-SHA-1 und
-  Debug-SHA-256 eingetragen. Release- und Play-App-Signing-SHA folgen mit der
-  Release-Vorbereitung.
+- **Android-App:** `com.mechanicel.tomsdarts` registriert; Debug- und Release-SHA-1/-256
+  eingetragen (Release = Upload-Keystore `~/keystores/tomsdarts-upload.jks`, Alias `upload`,
+  außerhalb des Repos; Stand 2026-12-09). Die Play-App-Signing-SHA folgt, sobald die App in der
+  Play Console existiert.
 - **Authentication:** Anbieter **Google** aktiviert; öffentlicher Name „TomsDarts";
   Support-Mail vorläufig Toms private Adresse (Umstellung auf eine Projekt-Adresse
   steht im [BACKLOG](BACKLOG.md#firebase--online-phase-7--offene-entscheidungen-tom)).
 - **Firestore:** `(default)`-Datenbank, Region **`europe-west3` (Frankfurt)** — nicht
-  nachträglich änderbar; **Produktionsmodus** (`allow read, write: if false`, bis eigene
-  Security Rules kommen); **keine Backups** (bräuchten den Blaze-Tarif).
-- **Google Analytics:** auf Projektebene noch **verknüpft** (kein Analytics-SDK im
-  Build). Das widerspricht dem Grundsatz „kein Firebase Analytics" (ADR-0023); die
-  Entscheidung über das Trennen liegt bei Tom (siehe
-  [BACKLOG](BACKLOG.md#firebase--online-phase-7--offene-entscheidungen-tom)).
+  nachträglich änderbar; **keine Backups** (bräuchten den Blaze-Tarif). Security Rules aus
+  `firestore.rules` und der Leaderboard-Index (`x01ThreeDartAverage` ↓, `x01Legs` ↓) sind seit
+  2026-12-09 veröffentlicht bzw. angelegt.
+- **API-Key** („Android key (auto created by Firebase)", der aus `google-services.json`):
+  auf 25 Firebase-APIs und auf Android-Apps `com.mechanicel.tomsdarts` mit Debug- und
+  Release-SHA-1 beschränkt (2026-12-09). Neue Signaturzertifikate (z.B. Play App Signing) müssen
+  hier zusätzlich eingetragen werden, sonst scheitern Auth/Firestore.
+- **Google Analytics:** Verknüpfung am 2026-12-09 **getrennt** (ADR-0023: kein Analytics).
 - **`app/google-services.json`:** versioniert (ADR-0023). Enthält einen Android-OAuth-Client
   (`client_type` 1) und einen Web-Client (`client_type` 3).
 
@@ -178,12 +181,13 @@ UMP starten erst nach Login beim Öffnen eines dieser Screens (Gate `OnlineAds`)
 „Datenschutz-Einstellungen (Werbung)" öffnet die UMP-Datenschutz-Optionen. Ein Banner im
 Online-Match-Screen folgt mit dem Online-Match (BACKLOG).
 
-**AdMob-IDs (Release, Tom):** Bis zum Release sind Googles **Test-IDs** eingetragen. Die echten
-IDs aus der AdMob-Konsole kommen an **einer** Stelle oben in `app/build.gradle.kts`:
-`admobAppId` (App-ID `ca-app-pub-…~…`, landet per Manifest-Placeholder in
-`com.google.android.gms.ads.APPLICATION_ID`) und `admobBannerUnitId` (Anzeigenblock
-„Banner", landet in `BuildConfig.ADMOB_BANNER_UNIT_ID`). Zusätzlich in AdMob die
-DSGVO-Nachricht (Datenschutz & Mitteilungen › EU-Nutzereinwilligung) anlegen, sonst zeigt UMP
+**AdMob-IDs:** Stehen oben in `app/build.gradle.kts`. **Debug**-Builds nutzen Googles
+**Test-IDs** (keine echten Anzeigen beim Entwickeln, kein Risiko ungültiger Zugriffe),
+**Release**-Builds die echten IDs der AdMob-App „TomsDarts" (`ca-app-pub-5059424171471768~9876874374`,
+Anzeigenblock „Online-Banner (Bestenliste/Freunde)" `ca-app-pub-5059424171471768/2101104947`).
+Die App-ID landet per Manifest-Placeholder in `com.google.android.gms.ads.APPLICATION_ID`, die
+Banner-ID in `BuildConfig.ADMOB_BANNER_UNIT_ID`. Die DSGVO-Nachricht (Datenschutz & Mitteilungen ›
+Europäische Verordnungen) braucht die URL der gehosteten Datenschutzerklärung, sonst zeigt UMP
 kein Formular.
 
 **Ad-Consent (UMP / DSGVO):**
