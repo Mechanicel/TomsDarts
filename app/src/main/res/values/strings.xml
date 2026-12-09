@@ -369,7 +369,7 @@
     <string name="settings_save_error">Einstellung konnte nicht gespeichert werden.</string>
     <string name="settings_section_online">Online (optional)</string>
     <string name="settings_account_title">Konto</string>
-    <string name="settings_account_summary">Optionales Google-Konto für spätere Online-Funktionen. Ohne Konto funktioniert alles weiterhin offline.</string>
+    <string name="settings_account_summary">Optionales Google-Konto für Freunde und Bestenliste. Ohne Konto funktioniert alles weiterhin offline.</string>
 
     <!-- Konto-Bildschirm (optionale Online-Schicht, ADR-0044) -->
     <string name="account_title">Konto</string>
