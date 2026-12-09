@@ -1,16 +1,16 @@
 # TomsDarts — Datenschutzerklärung (Entwurf)
 
-> **Status:** Entwurf zum späteren Hosten (öffentliche URL für den Play Store). Platzhalter in
-> eckigen Klammern vor Veröffentlichung ersetzen. Keine Rechtsberatung — vor dem Release prüfen
-> lassen. Technischer Hintergrund: [FIREBASE.md](FIREBASE.md), [ADR-0023](decisions/0023-firebase-optionale-online-schicht.md),
+> **Status:** Veröffentlicht unter https://tomsdarts.vercel.app/datenschutz (Quelle:
+> `site/datenschutz.html`, Änderungen bitte dort **und** hier nachziehen). Keine Rechtsberatung —
+> vor dem Release prüfen lassen. Technischer Hintergrund: [FIREBASE.md](FIREBASE.md), [ADR-0023](decisions/0023-firebase-optionale-online-schicht.md),
 > [ADR-0047](decisions/0047-admob-nur-online.md).
 
-**Stand:** [Datum]
+**Stand:** 9. Dezember 2026
 
 ## 1. Verantwortlicher
 
-[Name, Anschrift]
-E-Mail: [Kontakt-E-Mail]
+Tom Pinter, Amboßweg 40b, 13437 Berlin
+E-Mail: tom@pinterhome.de
 
 ## 2. Grundsatz: Offline ohne Datenerhebung
 
@@ -93,7 +93,7 @@ Es findet **kein Verkauf** von Daten statt.
   ausschaltest oder das Konto löschst.
 - **„Konto löschen"** (Konto-Screen): löscht Freundschaften, Anfragen, Freundescode, Profil,
   Bestenlisten-Eintrag und das Anmelde-Konto. Lokale Spieler, Spiele und Statistiken bleiben auf
-  dem Gerät erhalten. Alternativ per E-Mail an [Kontakt-E-Mail].
+  dem Gerät erhalten. Alternativ per E-Mail an tom@pinterhome.de.
 - **Werbedaten:** Speicherdauer nach den Vorgaben von Google (siehe Google-Datenschutzerklärung).
 
 ## 6. Deine Rechte
@@ -102,7 +102,7 @@ Du hast nach der DSGVO das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16),
 (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und
 Widerspruch (Art. 21) sowie das Recht, eine Einwilligung jederzeit mit Wirkung für die Zukunft
 zu widerrufen (Art. 7 Abs. 3). Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde
-beschweren (Art. 77). Anfragen bitte an [Kontakt-E-Mail].
+beschweren (Art. 77). Anfragen bitte an tom@pinterhome.de.
 
 ## 7. Kinder
 
@@ -111,7 +111,7 @@ Die Online-Funktionen richten sich nicht an Kinder unter 16 Jahren.
 ## 8. Änderungen
 
 Diese Erklärung wird angepasst, wenn sich Funktionen oder Rechtslage ändern. Es gilt die jeweils
-in der App bzw. unter [URL der Datenschutzerklärung] veröffentlichte Fassung.
+in der App bzw. unter https://tomsdarts.vercel.app/datenschutz veröffentlichte Fassung.
 
 ---
 
@@ -128,7 +128,7 @@ Googles aktueller AdMob-Data-Safety-Anleitung abgleichen
 |---|---|
 | Erhebt oder teilt die App Nutzerdaten? | Ja (nur Online-Funktionen) |
 | Daten bei der Übertragung verschlüsselt? | Ja (HTTPS/TLS) |
-| Können Nutzer die Löschung ihrer Daten anfordern? | Ja — in der App („Konto löschen") und per E-Mail; Play verlangt zusätzlich einen Web-Link zur Löschanfrage |
+| Können Nutzer die Löschung ihrer Daten anfordern? | Ja — in der App („Konto löschen") und per E-Mail; Web-Link: https://tomsdarts.vercel.app/konto-loeschen |
 | Erhebung optional? | Konto/Freunde/Bestenliste: optional; Werbedaten: im Online-Bereich erforderlich (mit UMP-Einwilligung, wo vorgeschrieben) |
 
 **Datentypen**

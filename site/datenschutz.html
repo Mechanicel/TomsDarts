@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Datenschutzerklärung – TomsDarts</title>
+  <meta name="description" content="Datenschutzerklärung der Android-App TomsDarts.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a class="brand" href="/">TomsDarts<span class="dot">.</span></a>
+      <nav class="site" aria-label="Seiten">
+        <a href="/datenschutz" aria-current="page">Datenschutz</a>
+        <a href="/konto-loeschen">Konto löschen</a>
+        <a href="/impressum">Impressum</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Datenschutzerklärung</h1>
+    <p class="meta">Für die Android-App TomsDarts · Stand: 9. Dezember 2026</p>
+
+    <h2>1. Verantwortlicher</h2>
+    <address>
+      Tom Pinter<br>
+      Amboßweg 40b<br>
+      13437 Berlin<br>
+      E-Mail: <a href="mailto:tom@pinterhome.de">tom@pinterhome.de</a>
+    </address>
+
+    <h2>2. Grundsatz: offline ohne Datenerhebung</h2>
+    <p>TomsDarts funktioniert vollständig offline. Im <strong>Offline-Kern</strong> (Spielen, Spielerprofile, Spielmodi und Einstellungen, Statistik) erhebt die App <strong>keine</strong> personenbezogenen Daten. Spielstände, Profile, Statistiken und Einstellungen werden ausschließlich lokal auf deinem Gerät gespeichert und nicht übertragen. Es gibt dort keine Werbung, kein Tracking, keine Analyse- oder Absturzberichte und keine Netzwerkverbindung.</p>
+    <p>Lokale Daten kannst du jederzeit in der App löschen oder durch Deinstallation entfernen. Die Android-Sicherung (Google-Backup) kann lokale App-Daten nach den Einstellungen deines Geräts sichern. Davon ausgeschlossen ist der lokale Konto-Zustand der Online-Funktionen. Enthalten sein können die lokal gespeicherte Werbe-Einwilligung (UMP) und Einstellungen des Werbe-SDK, sofern du die Online-Funktionen genutzt hast.</p>
+
+    <h2>3. Optionale Online-Funktionen (nur nach Anmeldung)</h2>
+    <p>Die Online-Funktionen (Konto, Freunde, Bestenliste) sind <strong>freiwillig</strong>. Erst wenn du dich aktiv mit Google anmeldest, werden die folgenden Dienste genutzt. Ohne Anmeldung geht keine Funktion des Offline-Kerns verloren.</p>
+
+    <h3>3.1 Anmeldung (Firebase Authentication, Google-Login)</h3>
+    <ul>
+      <li><strong>Daten:</strong> E-Mail-Adresse und Konto-ID deines Google-Kontos, eine von Firebase vergebene Nutzer-ID (UID) sowie die von Google mitgelieferten Profilangaben (Name, Profilbild-URL); technisch bedingt Verbindungsdaten (z. B. IP-Adresse) bei der Anmeldung.</li>
+      <li><strong>Zweck:</strong> Anmeldung und Verwaltung deines Kontos.</li>
+      <li><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der von dir gewählten Funktion).</li>
+    </ul>
+
+    <h3>3.2 Cloud-Daten (Cloud Firestore)</h3>
+    <ul>
+      <li><strong>Profil:</strong> Anzeigename (Name des von dir gewählten lokalen Spielers), dein Freundescode sowie Zeitstempel (angelegt/aktualisiert). Das öffentliche Kurzprofil (Anzeigename und Freundescode) kann jeder angemeldete Nutzer per Einzelabruf über deine Nutzer-ID lesen, z. B. für Freundesliste und Anfragen. Eine Liste aller Nutzer ist nicht abrufbar.</li>
+      <li><strong>Freunde:</strong> Freundschaftsanfragen und Freundschaften (Nutzer-IDs der Beteiligten, Zeitpunkt der Anfrage).</li>
+      <li><strong>Bestenliste</strong> (nur mit dem Schalter „Statistik teilen“, standardmäßig aus): Anzeigename, X01-3-Dart-Average, Anzahl X01-Legs, Checkout-Quote, First-9-Average und Zeitpunkt der Aktualisierung. Diese Werte sind für andere angemeldete Nutzer sichtbar.</li>
+      <li><strong>Zweck:</strong> Freunde-Funktion und Bestenliste.</li>
+      <li><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO; für „Statistik teilen“ zusätzlich deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit durch Ausschalten widerrufen kannst. Der Eintrag wird dann gelöscht.</li>
+      <li>Einzelne Spiele und Würfe werden <strong>nicht</strong> hochgeladen.</li>
+    </ul>
+
+    <h3>3.3 Werbung (Google AdMob) und Einwilligung (Google UMP)</h3>
+    <ul>
+      <li>Im Online-Bereich (Bestenliste, Freunde) wird ein Werbebanner von <strong>Google AdMob</strong> angezeigt. Im Offline-Kern gibt es keine Werbung.</li>
+      <li>Vor der ersten Anzeige fragt die App über die <strong>Google User Messaging Platform (UMP)</strong> deine Einwilligung ab, sofern gesetzlich erforderlich (z. B. im EWR und im Vereinigten Königreich). <strong>Vor deiner Entscheidung werden keine Anzeigen geladen.</strong> Willigst du ein, kann personalisierte Werbung erscheinen. Lehnst du ab, werden nur nicht personalisierte bzw. eingeschränkte Anzeigen ausgespielt. Kann die Abfrage nicht durchgeführt werden (z. B. offline), zeigt die App keine Werbung.</li>
+      <li><strong>Daten:</strong> Werbe-ID des Geräts (Android Advertising ID, Berechtigung <code>AD_ID</code>), App-Set-ID, IP-Adresse (daraus ungefährer Standort), Geräte- und App-Informationen, Interaktionen mit Anzeigen (Einblendungen, Klicks) sowie Diagnosedaten des Werbe-SDK.</li>
+      <li><strong>Zweck:</strong> Ausspielung, Messung und gegebenenfalls Personalisierung von Werbung, Betrugsprävention.</li>
+      <li><strong>Rechtsgrundlage:</strong> Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG); für nicht personalisierte Werbung gegebenenfalls berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO).</li>
+      <li><strong>Widerruf:</strong> jederzeit in der App unter <strong>Konto › Datenschutz-Einstellungen (Werbung)</strong>. Die Werbe-ID kannst du zusätzlich in den Android-Einstellungen zurücksetzen oder löschen.</li>
+      <li>Datenschutzhinweise von Google: <a href="https://policies.google.com/privacy">policies.google.com/privacy</a> und <a href="https://policies.google.com/technologies/partner-sites">policies.google.com/technologies/partner-sites</a>.</li>
+    </ul>
+
+    <h2>4. Empfänger, Serverstandort, Drittlandtransfer</h2>
+    <p>Anbieter der Dienste ist Google (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland; Muttergesellschaft Google LLC, USA). Firestore-Daten liegen in der Region <strong>europe-west3 (Frankfurt am Main)</strong>. Für Firebase Authentication und AdMob kann eine Verarbeitung in den USA erfolgen. Google ist unter dem EU-US Data Privacy Framework zertifiziert; ergänzend gelten die Standardvertragsklauseln der Google-Datenverarbeitungsbedingungen. Es findet <strong>kein Verkauf</strong> von Daten statt.</p>
+
+    <h2>5. Speicherdauer und Löschung</h2>
+    <ul>
+      <li><strong>Offline-Daten:</strong> bis du sie in der App löschst oder die App deinstallierst.</li>
+      <li><strong>Konto- und Cloud-Daten:</strong> solange dein Konto besteht. Abmelden löscht die Verknüpfung auf dem Gerät; ein geteilter Bestenlisten-Eintrag bleibt bestehen, bis du „Statistik teilen“ ausschaltest oder das Konto löschst.</li>
+      <li><strong>Konto löschen</strong> (in der App unter Konto): löscht Freundschaften, Anfragen, Freundescode, Profil, Bestenlisten-Eintrag und das Anmelde-Konto. Lokale Spieler, Spiele und Statistiken bleiben auf dem Gerät erhalten. Alternativ per E-Mail an <a href="mailto:tom@pinterhome.de">tom@pinterhome.de</a>. Details: <a href="/konto-loeschen">Konto löschen</a>.</li>
+      <li><strong>Werbedaten:</strong> Speicherdauer nach den Vorgaben von Google (siehe Google-Datenschutzerklärung).</li>
+    </ul>
+
+    <h2>6. Deine Rechte</h2>
+    <p>Du hast nach der DSGVO das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21) sowie das Recht, eine Einwilligung jederzeit mit Wirkung für die Zukunft zu widerrufen (Art. 7 Abs. 3). Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77). Anfragen bitte an <a href="mailto:tom@pinterhome.de">tom@pinterhome.de</a>.</p>
+
+    <h2>7. Kinder</h2>
+    <p>Die Online-Funktionen richten sich nicht an Kinder unter 16 Jahren.</p>
+
+    <h2>8. Diese Website</h2>
+    <p>Diese Seite wird bei Vercel Inc. (340 S Lemon Ave #4133, Walnut, CA 91789, USA) gehostet. Beim Aufruf verarbeitet Vercel technisch notwendige Verbindungsdaten (z. B. IP-Adresse, Zeitpunkt, aufgerufene Seite) in Server-Logs, um die Seite auszuliefern und vor Missbrauch zu schützen (Art. 6 Abs. 1 lit. f DSGVO). Die Seite setzt keine Cookies, lädt keine externen Schriften oder Skripte und verwendet kein Tracking.</p>
+
+    <h2>9. Änderungen</h2>
+    <p>Diese Erklärung wird angepasst, wenn sich Funktionen oder Rechtslage ändern. Es gilt die jeweils auf dieser Seite veröffentlichte Fassung.</p>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <a href="/datenschutz">Datenschutz</a><a href="/konto-loeschen">Konto löschen</a><a href="/impressum">Impressum</a>
+    </div>
+  </footer>
+</body>
+</html>

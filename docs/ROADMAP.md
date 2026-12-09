@@ -148,4 +148,5 @@
 - [x] Release-SHA in Firebase + API-Key eintragen (Upload-Keystore) → [FIREBASE](FIREBASE.md#projekt-setup-firebase-console)
 - [x] Datenschutz-Doku nachziehen (Privacy Policy, Play-Store-Data-Safety) → [PRIVACY](PRIVACY.md)
 - [x] Echte AdMob-App-/Anzeigen-IDs eintragen (nur Release-Build) → [FIREBASE](FIREBASE.md#werbung-monetarisierung)
-- [ ] Datenschutzerklärung hosten, Platzhalter füllen + Play-Console-Formular „Datensicherheit" inkl. Web-Link zur Kontolöschung ausfüllen (Tom) → [PRIVACY](PRIVACY.md)
+- [x] Datenschutzerklärung, Kontolöschung + Impressum hosten (Vercel, `site/`) → [PRIVACY](PRIVACY.md)
+- [ ] Play-Console-Formular „Datensicherheit" ausfüllen (Tom, Vorlage in PRIVACY.md) → [PRIVACY](PRIVACY.md)
