@@ -7,4 +7,6 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- Launcher-Icon-Hintergrund (ink der Info-Seite, auch Freistellung im Vordergrund) -->
+    <color name="ic_launcher_background">#FF1B1B1A</color>
 </resources>
