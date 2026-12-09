@@ -30,6 +30,9 @@ import kotlinx.coroutines.launch
  * Beim Oeffnen werden die eigenen Kennzahlen einmal still hochgeladen (nur wenn
  * Teilen an ist; Fehler bleiben folgenlos). Ohne lokales Konto wird Firebase
  * nicht angefasst.
+ *
+ * Das ViewModel lebt Activity-weit (Screen-Wechsel ohne Navigation), daher laedt
+ * es nicht im `init`, sondern bei jedem Betreten ueber [onScreenEntered].
  */
 class LeaderboardViewModel(
     private val account: Flow<LocalAccount?>,
@@ -59,8 +62,18 @@ class LeaderboardViewModel(
     private var loadJob: Job? = null
     private var uploadedOnOpen = false
 
-    init {
-        load(keepContent = false)
+    /**
+     * Beim Betreten des Screens aufrufen: jedes Betreten gilt als „Oeffnen"
+     * (stiller Upload, ADR-0046) und laedt die gewaehlte Ansicht neu, damit
+     * Aenderungen seit dem letzten Besuch (z.B. Teilen eingeschaltet) sichtbar
+     * werden. Eine geladene Liste bleibt dabei stehen, sonst wird „Laden"
+     * gezeigt. Waehrend einer laufenden Aktion passiert nichts.
+     */
+    fun onScreenEntered() {
+        val current = _uiState.value
+        if (current is LeaderboardUiState.Content && current.busy) return
+        uploadedOnOpen = false
+        load(keepContent = true)
     }
 
     /** Laedt die gewaehlte Ansicht neu (auch „Erneut versuchen"). */

@@ -289,6 +289,7 @@ mit folgendem Zuschnitt. Diese Punkte sind bewusst **nicht** in v1, sondern auf 
 
 ### Firebase / Online (Phase 7) — offene Entscheidungen (Tom)
 
+- **Rotation lädt Online-Screens neu:** Ohne `configChanges` gilt jede Drehung als Betreten (PR #68) – Freunde/Bestenliste laden neu, die Bestenliste lädt dabei still hoch (1 Write, bis 100 Reads). Gegenmittel ohne „hängt nach Prozess-Tod im Laden“ finden.
 - **Support-Mail der Firebase-Authentication umstellen:** Im OAuth-Zustimmungsbildschirm ist
   vorläufig Toms private Adresse als Support-Mail hinterlegt; soll auf eine Projekt-Adresse
   wechseln, sobald eine existiert. Siehe [FIREBASE](FIREBASE.md#projekt-setup-firebase-console).

@@ -2331,3 +2331,9 @@ Eigenes Launcher-Icon (Adaptive Icon: Dartscheibe + Dart als Vektor, Monochrom-E
 Icons; Bitmap-Mipmaps entfernt, da minSdk 26) und Store-Grafiken in `store/` aus einer Quelle
 (`store/src/build_assets.py`). Release-Signierung liest den Upload-Keystore aus Gradle-Properties
 bzw. Umgebungsvariablen (sonst unsigniert); versionName `1.0.0`. Neu: [RELEASE.md](RELEASE.md).
+
+### 2026-12-09 — Fix: Freunde/Bestenliste laden beim Betreten neu
+Die Activity-weiten ViewModels luden nur einmal pro Prozess; wer „Freunde" vor „Mein Profil" öffnete,
+sah bis zum Neustart „wähle zuerst ein Profil". Jetzt lädt jedes Betreten neu (`onScreenEntered()`;
+geladene Liste bleibt dabei stehen, sonst „Laden"), die Bestenliste lädt dabei wieder still hoch.
+Konto-Text verspricht keine Online-Spiele mehr (zurückgestellt, BACKLOG).
