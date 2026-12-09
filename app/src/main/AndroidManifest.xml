@@ -37,8 +37,8 @@
 
         <!--
             Werbung nur im Online-Modus (ADR-0023/0047). App-ID kommt aus dem
-            Manifest-Placeholder `admobAppId` (app/build.gradle.kts, bis zum Release
-            Googles Test-ID). Kein Auto-Init: App-Measurement verzoegert; der
+            Manifest-Placeholder `admobAppId` (app/build.gradle.kts: Debug = Googles
+            Test-ID, Release = echte App-ID). Kein Auto-Init: App-Measurement verzoegert; der
             MobileAdsInitProvider aelterer SDK-Versionen ist vorsorglich entfernt
             (25.x bringt keinen mehr mit); UMP + SDK starten erst nach Login auf einem
             Online-Screen (OnlineAds).
