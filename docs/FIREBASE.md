@@ -186,9 +186,11 @@ Online-Match-Screen folgt mit dem Online-Match (BACKLOG).
 **Release**-Builds die echten IDs der AdMob-App „TomsDarts" (`ca-app-pub-5059424171471768~9876874374`,
 Anzeigenblock „Online-Banner (Bestenliste/Freunde)" `ca-app-pub-5059424171471768/2101104947`).
 Die App-ID landet per Manifest-Placeholder in `com.google.android.gms.ads.APPLICATION_ID`, die
-Banner-ID in `BuildConfig.ADMOB_BANNER_UNIT_ID`. Die DSGVO-Nachricht (Datenschutz & Mitteilungen ›
-Europäische Verordnungen) braucht die URL der gehosteten Datenschutzerklärung, sonst zeigt UMP
-kein Formular.
+Banner-ID in `BuildConfig.ADMOB_BANNER_UNIT_ID`. Die DSGVO-Nachricht „TomsDarts DSGVO-Einwilligung"
+(Datenschutz & Mitteilungen › Europäische Verordnungen) ist seit 2026-12-09 veröffentlicht: Deutsch
+(+ Englisch), Buttons „Einwilligen", „Nicht einwilligen" (alle Länder) und „Optionen verwalten",
+Datenschutz-URL https://tomsdarts.vercel.app/datenschutz. Die Info-Seite liegt im Vercel-Projekt
+`tomsdarts` (Root `site/`, Auto-Deploy bei Merge auf `main`).
 
 **Ad-Consent (UMP / DSGVO):**
 - Google User Messaging Platform (UMP SDK) einbinden.
