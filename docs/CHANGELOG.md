@@ -2314,3 +2314,9 @@ Freunde; UMP-Consent vor der ersten Anfrage, Konto › „Datenschutz-Einstellun
 Test-IDs zentral in `app/build.gradle.kts` ([ADR-0047](decisions/0047-admob-nur-online.md)).
 **Auswirkung:** Gate `OnlineAds` — ohne Konto + Online-Screen weder UMP noch SDK; Fehler = keine Werbung.
 Neu: [PRIVACY.md](PRIVACY.md) (Datenschutzerklärung-Entwurf + Data-Safety-Tabelle).
+
+### 2026-12-09 — Konsolen-Einrichtung + echte AdMob-IDs
+Firestore-Rules veröffentlicht, Leaderboard-Index angelegt, Analytics-Verknüpfung getrennt,
+API-Key auf Android-App (Debug- + Release-SHA-1) beschränkt, Release-SHA in Firebase. AdMob-App
+„TomsDarts" + Banner-Anzeigenblock angelegt; Release-Builds nutzen die echten IDs, Debug-Builds
+weiter Googles Test-IDs (`app/build.gradle.kts`).
