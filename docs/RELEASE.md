@@ -42,7 +42,7 @@ Upload-Keystore: `<pfad-zum-keystore>/tomsdarts-upload.jks`, Alias `upload` — 
 Repos**, Passwörter nie committen. `app/build.gradle.kts` liest vier Werte aus Gradle-Properties oder
 gleichnamigen Umgebungsvariablen; fehlt einer, bleibt der Release-Build unsigniert (baut trotzdem).
 
-In `C:\Users\tommi\.gradle\gradle.properties` (Benutzerebene, nicht die Projektdatei):
+In `~/.gradle/gradle.properties` (Benutzerebene, nicht die Projektdatei):
 
 ```properties
 TOMSDARTS_UPLOAD_STORE_FILE=<pfad-zum-keystore>/tomsdarts-upload.jks
