@@ -149,3 +149,10 @@ einen **geschlossenen Test mit mindestens 12 Testern** durchführen, die **14 Ta
 angemeldet bleiben. Erst danach lässt sich in der Play Console der Produktionszugriff beantragen
 (mit Fragen zum Testverlauf). Tester per E-Mail-Liste oder Google Group einladen; sie installieren
 über den Opt-in-Link aus dem Play Store.
+
+## app-ads.txt (AdMob)
+
+`site/app-ads.txt` liegt unter https://tomsdarts.vercel.app/app-ads.txt (Publisher `pub-5059424171471768`).
+AdMob prüft die Datei über die **Website im Play-Store-Eintrag** – dort muss
+`https://tomsdarts.vercel.app` als Entwickler-Website stehen. Danach in AdMob unter Apps ›
+„app-ads.txt“ die Prüfung anstoßen.
