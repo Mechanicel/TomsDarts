@@ -112,8 +112,7 @@ Login ([ADR-0044](decisions/0044-online-schicht-umsetzung.md)).
 
 - **Projekt:** ID `tomsdarts` (Projekt-Nr. 467221064644), **Spark-Tarif** (kostenlos).
 - **Android-App:** `com.mechanicel.tomsdarts` registriert; Debug- und Release-SHA-1/-256
-  eingetragen (Release = Upload-Keystore `~/keystores/tomsdarts-upload.jks`, Alias `upload`,
-  außerhalb des Repos; Stand 2026-12-09). Die Play-App-Signing-SHA folgt, sobald die App in der
+  eingetragen (Release = Upload-Keystore lokal außerhalb des Repos; Stand 2026-12-09). Die Play-App-Signing-SHA folgt, sobald die App in der
   Play Console existiert.
 - **Authentication:** Anbieter **Google** aktiviert; öffentlicher Name „TomsDarts";
   Support-Mail vorläufig Toms private Adresse (Umstellung auf eine Projekt-Adresse

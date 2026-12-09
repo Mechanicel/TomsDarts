@@ -38,14 +38,14 @@ python store/src/build_assets.py --render
 
 ## Signierung und Build
 
-Upload-Keystore: `C:\Users\tommi\keystores\tomsdarts-upload.jks`, Alias `upload` — **außerhalb des
+Upload-Keystore: `<pfad-zum-keystore>/tomsdarts-upload.jks`, Alias `upload` — **außerhalb des
 Repos**, Passwörter nie committen. `app/build.gradle.kts` liest vier Werte aus Gradle-Properties oder
 gleichnamigen Umgebungsvariablen; fehlt einer, bleibt der Release-Build unsigniert (baut trotzdem).
 
 In `C:\Users\tommi\.gradle\gradle.properties` (Benutzerebene, nicht die Projektdatei):
 
 ```properties
-TOMSDARTS_UPLOAD_STORE_FILE=C:/Users/tommi/keystores/tomsdarts-upload.jks
+TOMSDARTS_UPLOAD_STORE_FILE=<pfad-zum-keystore>/tomsdarts-upload.jks
 TOMSDARTS_UPLOAD_STORE_PASSWORD=...
 TOMSDARTS_UPLOAD_KEY_ALIAS=upload
 TOMSDARTS_UPLOAD_KEY_PASSWORD=...
